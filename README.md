@@ -10,7 +10,7 @@ Cortex Counsel is a multi-model deliberation system where Claude (Anthropic), GP
 
 This isn't a synthetic benchmark or a contrived demo. This is a recording of a live session where the memory system was actively losing data and four AI models worked together to diagnose why.
 
-## [▶ Watch the Session](https://curtleggett.github.io/cortex-counsel-demo/)
+## [▶ Watch the Session](https://github.com/DivergentCortex/Cortex-Counsel-Demo/)
 
 ## What You're Watching
 
