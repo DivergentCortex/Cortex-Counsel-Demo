@@ -1,9 +1,5 @@
 # Divergent Cortex — Counsel Room
 
-<p align="center">
-  <img src="logo.png" alt="Divergent Cortex" width="600">
-</p>
-
 **Four flagship AI models. One deliberation table. A real production crisis.**
 
 Cortex Counsel is a multi-model deliberation system where Claude (Anthropic), GPT (OpenAI), Gemini (Google), and Grok (xAI) sit at the same table, argue over real engineering problems, critique each other's reasoning, and converge on solutions — while a human operator steers the conversation in real time.
