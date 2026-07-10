@@ -1,229 +1,545 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Counsel Room v2 — Session Replay</title>
-<style>
-<style>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Counsel Room v2 — Session Replay</title>
+    <style>
+      <style>
 /* === Reset === */
-* { margin: 0; padding: 0; box-sizing: border-box; -webkit-user-drag: none; }
-body { background: #08080f; color: #e0e0f0; font: 13px/1.35 "Segoe UI", Tahoma, sans-serif; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 16px;
-  -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
-}
+* {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-user-drag: none;
+      }
+      body {
+        background: #08080f;
+        color: #e0e0f0;
+        font:
+          13px/1.35 "Segoe UI",
+          Tahoma,
+          sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 16px;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
 
-/* === Counsel Room — Orchestrator Theme === */
-.cr-panel {
-  width: min(1200px, calc(100vw - 24px));
-  border: 1px solid #2a2a4a;
-  border-radius: 12px;
-  background: #0d0d1a;
-  color: #e0e0f0;
-  font: 13px/1.35 "Segoe UI", Tahoma, sans-serif;
-  box-shadow: 0 14px 44px rgb(0 0 0 / 60%);
-}
-.cr-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 10px 12px; border-bottom: 1px solid #2a2a4a;
-  background: #12121f; border-radius: 12px 12px 0 0;
-}
-.cr-head-actions { display: flex; gap: 6px; align-items: center; }
-.cr-title { margin: 0; font-size: 14px; font-weight: 700; color: #c8c8e8; }
-.cr-close {
-  border: 1px solid #3a3a5a; background: #1a1a30; color: #c8c8e8;
-  border-radius: 8px; font: inherit; padding: 5px 8px; cursor: pointer; font-size: 12px;
-}
-.cr-close:hover { background: #24243a; }
-.cr-body { padding: 10px 12px 12px; display: grid; gap: 10px; }
-.cr-banner {
-  border: 1px solid #5a4a80; background: #1a1430; color: #d8c8ff;
-  border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 700;
-}
-.cr-layout {
-  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
-  gap: 12px; align-items: start;
-}
-.cr-main, .cr-side { display: grid; gap: 10px; min-width: 0; }
-.cr-seats { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.cr-seat {
-  border: 1px solid #2e2e50; background: #14142a; color: #c8c8e8;
-  border-radius: 8px; padding: 7px 8px; font-size: 12px;
-  display: flex; align-items: center; justify-content: space-between;
-}
-.cr-seat[data-ready="false"] { border-color: #5a3030; background: #201018; color: #ffd5d5; }
-.cr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.cr-field { display: grid; gap: 4px; }
-.cr-field label { font-size: 11px; color: #9898c0; text-transform: uppercase; letter-spacing: 0.04em; }
-.cr-field input, .cr-field select, .cr-field textarea {
-  width: 100%; border: 1px solid #2e2e50; background: #0c0c18; color: #e0e0f0;
-  border-radius: 8px; padding: 8px; font: inherit; box-sizing: border-box;
-}
-.cr-field input[type="number"] { -moz-appearance: textfield; }
-.cr-field textarea { min-height: 86px; resize: vertical; }
-.cr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.cr-btn {
-  border: 1px solid #3a3a5a; background: #1a1a30; color: #d0d0f0;
-  border-radius: 8px; padding: 8px 10px; font: 600 12px/1.1 "Segoe UI", Tahoma, sans-serif; cursor: pointer;
-}
-.cr-btn[disabled] { opacity: 0.5; cursor: not-allowed; animation: none !important; box-shadow: none !important; }
-.cr-btn:hover:not([disabled]) { background: #24243e; }
-.cr-btn-danger { border-color: #6a3030; background: #2a1018; color: #ffd0d0; }
-.cr-btn-sm { padding: 4px 8px; font-size: 11px; }
-#startBtn:not([disabled]) {
-  border-color: #8070c0;
-  background: #1e1838;
-  animation: btnPulse 2s ease-in-out infinite;
-}
-@keyframes btnPulse {
-  0%, 100% { box-shadow: 0 0 4px #8070c022; }
-  50% { box-shadow: 0 0 18px #8070c055, 0 0 6px #8070c033; border-color: #a090e0; }
-}
-.cr-meta { border: 1px solid #2a2a4a; background: #0a0a16; border-radius: 8px; padding: 8px; font-size: 12px; color: #b0b0d0; }
-.cr-transcript, .cr-synthesis, .cr-status {
-  margin: 0; white-space: pre-wrap; word-wrap: break-word;
-  font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-}
-.cr-transcript {
-  border: 1px solid #2a2a4a; background: #0a0a16; border-radius: 8px; padding: 8px;
-  overflow: auto; min-height: clamp(360px, 55vh, 760px); max-height: 65vh;
-}
-.cr-synthesis {
-  border: 1px solid #2a2a4a; background: #0a0a16; border-radius: 8px; padding: 8px;
-  overflow: auto; min-height: 140px; max-height: 28vh;
-}
-.cr-status {
-  min-height: 84px; border: 1px solid #2a2a4a; background: #0a0a16;
-  border-radius: 8px; padding: 8px; max-height: 18vh; overflow: auto;
-}
-.cr-foot {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  flex-wrap: wrap; font-size: 11px; color: #8888aa;
-}
-.cr-history-section { border: 1px solid #2a2a4a; background: #0a0a16; border-radius: 8px; overflow: hidden; margin-top: 4px; }
-.cr-history-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 10px; background: #14142a; cursor: pointer; user-select: none;
-}
-.cr-history-title { font-size: 12px; font-weight: 700; color: #c8c8e8; }
+      /* === Counsel Room — Orchestrator Theme === */
+      .cr-panel {
+        width: min(1200px, calc(100vw - 24px));
+        border: 1px solid #2a2a4a;
+        border-radius: 12px;
+        background: #0d0d1a;
+        color: #e0e0f0;
+        font:
+          13px/1.35 "Segoe UI",
+          Tahoma,
+          sans-serif;
+        box-shadow: 0 14px 44px rgb(0 0 0 / 60%);
+      }
+      .cr-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        border-bottom: 1px solid #2a2a4a;
+        background: #12121f;
+        border-radius: 12px 12px 0 0;
+      }
+      .cr-head-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .cr-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #c8c8e8;
+      }
+      .cr-close {
+        border: 1px solid #3a3a5a;
+        background: #1a1a30;
+        color: #c8c8e8;
+        border-radius: 8px;
+        font: inherit;
+        padding: 5px 8px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .cr-close:hover {
+        background: #24243a;
+      }
+      .cr-body {
+        padding: 10px 12px 12px;
+        display: grid;
+        gap: 10px;
+      }
+      .cr-banner {
+        border: 1px solid #5a4a80;
+        background: #1a1430;
+        color: #d8c8ff;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .cr-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+      .cr-main,
+      .cr-side {
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+      }
+      .cr-seats {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .cr-seat {
+        border: 1px solid #2e2e50;
+        background: #14142a;
+        color: #c8c8e8;
+        border-radius: 8px;
+        padding: 7px 8px;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .cr-seat[data-ready="false"] {
+        border-color: #5a3030;
+        background: #201018;
+        color: #ffd5d5;
+      }
+      .cr-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .cr-field {
+        display: grid;
+        gap: 4px;
+      }
+      .cr-field label {
+        font-size: 11px;
+        color: #9898c0;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .cr-field input,
+      .cr-field select,
+      .cr-field textarea {
+        width: 100%;
+        border: 1px solid #2e2e50;
+        background: #0c0c18;
+        color: #e0e0f0;
+        border-radius: 8px;
+        padding: 8px;
+        font: inherit;
+        box-sizing: border-box;
+      }
+      .cr-field input[type="number"] {
+        -moz-appearance: textfield;
+      }
+      .cr-field textarea {
+        min-height: 86px;
+        resize: vertical;
+      }
+      .cr-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .cr-btn {
+        border: 1px solid #3a3a5a;
+        background: #1a1a30;
+        color: #d0d0f0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font:
+          600 12px/1.1 "Segoe UI",
+          Tahoma,
+          sans-serif;
+        cursor: pointer;
+      }
+      .cr-btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+        animation: none !important;
+        box-shadow: none !important;
+      }
+      .cr-btn:hover:not([disabled]) {
+        background: #24243e;
+      }
+      .cr-btn-danger {
+        border-color: #6a3030;
+        background: #2a1018;
+        color: #ffd0d0;
+      }
+      .cr-btn-sm {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+      #startBtn:not([disabled]) {
+        border-color: #8070c0;
+        background: #1e1838;
+        animation: btnPulse 2s ease-in-out infinite;
+      }
+      @keyframes btnPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 4px #8070c022;
+        }
+        50% {
+          box-shadow:
+            0 0 18px #8070c055,
+            0 0 6px #8070c033;
+          border-color: #a090e0;
+        }
+      }
+      .cr-meta {
+        border: 1px solid #2a2a4a;
+        background: #0a0a16;
+        border-radius: 8px;
+        padding: 8px;
+        font-size: 12px;
+        color: #b0b0d0;
+      }
+      .cr-transcript,
+      .cr-synthesis,
+      .cr-status {
+        margin: 0;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font:
+          12px/1.35 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Monaco,
+          Consolas,
+          "Liberation Mono",
+          monospace;
+      }
+      .cr-transcript {
+        border: 1px solid #2a2a4a;
+        background: #0a0a16;
+        border-radius: 8px;
+        padding: 8px;
+        overflow: auto;
+        min-height: clamp(360px, 55vh, 760px);
+        max-height: 65vh;
+      }
+      .cr-synthesis {
+        border: 1px solid #2a2a4a;
+        background: #0a0a16;
+        border-radius: 8px;
+        padding: 8px;
+        overflow: auto;
+        min-height: 140px;
+        max-height: 28vh;
+      }
+      .cr-status {
+        min-height: 84px;
+        border: 1px solid #2a2a4a;
+        background: #0a0a16;
+        border-radius: 8px;
+        padding: 8px;
+        max-height: 18vh;
+        overflow: auto;
+      }
+      .cr-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 11px;
+        color: #8888aa;
+      }
+      .cr-history-section {
+        border: 1px solid #2a2a4a;
+        background: #0a0a16;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-top: 4px;
+      }
+      .cr-history-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 10px;
+        background: #14142a;
+        cursor: pointer;
+        user-select: none;
+      }
+      .cr-history-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #c8c8e8;
+      }
 
-/* === Operator note highlight === */
-#cr-operator-note { min-height: 70px; max-height: 180px; border-color: #6a3030; color: #ffd0d0; }
+      /* === Operator note highlight === */
+      #cr-operator-note {
+        min-height: 70px;
+        max-height: 180px;
+        border-color: #6a3030;
+        color: #ffd0d0;
+      }
 
-/* === Replay-specific === */
-.replay-bar {
-  display: flex; align-items: center; gap: 8px; padding: 6px 0;
-}
-.replay-dot {
-  width: 8px; height: 8px; border-radius: 50%; background: #ff6b6b;
-  animation: blink 1.5s ease infinite;
-}
-.replay-dot.idle { background: #7070c0; animation: none; }
-@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-.replay-label { font-size: 11px; color: #9898c0; }
-.replay-speed {
-  margin-left: auto; font-size: 11px; color: #9898c0;
-  display: flex; gap: 4px; align-items: center;
-}
-.replay-speed button {
-  background: #1a1a30; border: 1px solid #3a3a5a; color: #d0d0f0;
-  border-radius: 4px; padding: 2px 6px; cursor: pointer; font-size: 10px;
-}
-.replay-speed button.active { background: #3a3a5a; color: #d8c8ff; }
+      /* === Replay-specific === */
+      .replay-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 0;
+      }
+      .replay-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ff6b6b;
+        animation: blink 1.5s ease infinite;
+      }
+      .replay-dot.idle {
+        background: #7070c0;
+        animation: none;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .replay-label {
+        font-size: 11px;
+        color: #9898c0;
+      }
+      .replay-speed {
+        margin-left: auto;
+        font-size: 11px;
+        color: #9898c0;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .replay-speed button {
+        background: #1a1a30;
+        border: 1px solid #3a3a5a;
+        color: #d0d0f0;
+        border-radius: 4px;
+        padding: 2px 6px;
+        cursor: pointer;
+        font-size: 10px;
+      }
+      .replay-speed button.active {
+        background: #3a3a5a;
+        color: #d8c8ff;
+      }
 
-/* Active thinking seat glow */
-.cr-seat { transition: all 0.3s ease; }
+      /* Active thinking seat glow */
+      .cr-seat {
+        transition: all 0.3s ease;
+      }
 
-@media (max-width: 800px) {
-  .cr-layout { grid-template-columns: 1fr; }
-  body { padding: 8px; }
-}
-
-</style>
-</head>
-<body>
-
-<div class="cr-panel">
-  <div class="cr-head">
-    <h2 class="cr-title">Counsel Room v2</h2>
-    <div class="cr-head-actions">
-      <button class="cr-btn cr-btn-sm" type="button" disabled title="Disabled in demo">Copy</button>
-      <button class="cr-btn cr-btn-sm" type="button" disabled title="Disabled in demo">Export MD</button>
-      <button class="cr-close" type="button">Close</button>
-    </div>
-  </div>
-  <div class="cr-body">
-    <div class="cr-banner">ROUNDTABLE DELIBERATION MODE (LIVE OBSERVE)</div>
-    <div class="cr-layout">
-      <div class="cr-main">
-        <div class="cr-field">
-          <label>Live Deliberation</label>
-          <pre id="cr-transcript" class="cr-transcript">No turns yet.</pre>
-        </div>
-        <div class="cr-field">
-          <label>Status</label>
-          <pre id="cr-status" class="cr-status">Connecting to gateway at 127.0.0.1:4444...</pre>
+      @media (max-width: 800px) {
+        .cr-layout {
+          grid-template-columns: 1fr;
+        }
+        body {
+          padding: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cr-panel">
+      <div class="cr-head">
+        <h2 class="cr-title">Counsel Room v2</h2>
+        <div class="cr-head-actions">
+          <button
+            class="cr-btn cr-btn-sm"
+            type="button"
+            disabled
+            title="Disabled in demo"
+          >
+            Copy
+          </button>
+          <button
+            class="cr-btn cr-btn-sm"
+            type="button"
+            disabled
+            title="Disabled in demo"
+          >
+            Export MD
+          </button>
+          <button class="cr-close" type="button">Close</button>
         </div>
       </div>
-      <div class="cr-side">
-        <div class="cr-seats" id="cr-seats">
-          <div class="cr-seat" data-ready="false" id="seat-claude">Claude: checking...</div>
-          <div class="cr-seat" data-ready="false" id="seat-grok">Grok: checking...</div>
-          <div class="cr-seat" data-ready="false" id="seat-gpt">GPT: checking...</div>
-          <div class="cr-seat" data-ready="false" id="seat-gemini">Gemini: checking...</div>
-        </div>
-        <div class="cr-grid">
-          <div class="cr-field"><label>Rounds</label><input type="number" value="2" id="cr-rounds"></div>
-          <div class="cr-field"><label>Decision Style</label><select id="cr-style"><option selected>Balanced</option></select></div>
-        </div>
-        <div class="cr-field"><label>Seat Order</label><select disabled><option selected>Random (shuffle on start)</option></select></div>
-        <div class="cr-field">
-          <label>Problem / Goal (Required)</label>
-          <textarea id="cr-topic" style="min-height:90px" placeholder="What should the counsel solve?"></textarea>
-        </div>
-        <div class="cr-field">
-          <label>Constraints / Context</label>
-          <textarea id="cr-constraints" style="min-height:70px;font-size:11px" placeholder="Scope, risks, architecture boundaries."></textarea>
-        </div>
-        <div class="cr-field">
-          <label>Operator Round Notes (Live)</label>
-          <textarea id="cr-operator-note" style="min-height:70px;max-height:180px;border-color:#7a3e3e;color:#ffd9d9" placeholder="Add notes while counsel runs..."></textarea>
-        </div>
-        <div class="cr-actions">
-          <button class="cr-btn" id="startBtn" onclick="startReplay()">Start Counsel</button>
-          <button class="cr-btn" id="addRoundsBtn" disabled>+ Add Rounds</button>
-          <button class="cr-btn cr-btn-danger" onclick="pauseReplay()" id="pauseBtn" disabled>Stop</button>
-          <button class="cr-btn" onclick="resetReplay()">Clear</button>
-        </div>
-        <div class="cr-actions"><button class="cr-btn" disabled>Execution Pipeline</button></div>
-        <div class="replay-bar">
-          <div class="replay-dot idle" id="replayDot"></div>
-          <span class="replay-label" id="replayLabel">Ready</span>
-          <div class="replay-speed">Speed:
-            <button onclick="setSpeed(1)" class="active" id="sp1">1\u00d7</button>
-            <button onclick="setSpeed(2)" id="sp2">2\u00d7</button>
-            <button onclick="setSpeed(5)" id="sp5">5\u00d7</button>
+      <div class="cr-body">
+        <div class="cr-banner">ROUNDTABLE DELIBERATION MODE (LIVE OBSERVE)</div>
+        <div class="cr-layout">
+          <div class="cr-main">
+            <div class="cr-field">
+              <label>Live Deliberation</label>
+              <pre id="cr-transcript" class="cr-transcript">No turns yet.</pre>
+            </div>
+            <div class="cr-field">
+              <label>Status</label>
+              <pre id="cr-status" class="cr-status">
+Connecting to gateway at 127.0.0.1:4444...</pre
+              >
+            </div>
+          </div>
+          <div class="cr-side">
+            <div class="cr-seats" id="cr-seats">
+              <div class="cr-seat" data-ready="false" id="seat-claude">
+                Claude: checking...
+              </div>
+              <div class="cr-seat" data-ready="false" id="seat-grok">
+                Grok: checking...
+              </div>
+              <div class="cr-seat" data-ready="false" id="seat-gpt">
+                GPT: checking...
+              </div>
+              <div class="cr-seat" data-ready="false" id="seat-gemini">
+                Gemini: checking...
+              </div>
+            </div>
+            <div class="cr-grid">
+              <div class="cr-field">
+                <label>Rounds</label
+                ><input type="number" value="2" id="cr-rounds" />
+              </div>
+              <div class="cr-field">
+                <label>Decision Style</label
+                ><select id="cr-style">
+                  <option selected>Balanced</option>
+                </select>
+              </div>
+            </div>
+            <div class="cr-field">
+              <label>Seat Order</label
+              ><select disabled>
+                <option selected>Random (shuffle on start)</option>
+              </select>
+            </div>
+            <div class="cr-field">
+              <label>Problem / Goal (Required)</label>
+              <textarea
+                id="cr-topic"
+                style="min-height: 90px"
+                placeholder="What should the counsel solve?"
+              ></textarea>
+            </div>
+            <div class="cr-field">
+              <label>Constraints / Context</label>
+              <textarea
+                id="cr-constraints"
+                style="min-height: 70px; font-size: 11px"
+                placeholder="Scope, risks, architecture boundaries."
+              ></textarea>
+            </div>
+            <div class="cr-field">
+              <label>Operator Round Notes (Live)</label>
+              <textarea
+                id="cr-operator-note"
+                style="
+                  min-height: 70px;
+                  max-height: 180px;
+                  border-color: #7a3e3e;
+                  color: #ffd9d9;
+                "
+                placeholder="Add notes while counsel runs..."
+              ></textarea>
+            </div>
+            <div class="cr-actions">
+              <button class="cr-btn" id="startBtn" onclick="startReplay()">
+                Start Counsel
+              </button>
+              <button class="cr-btn" id="addRoundsBtn" disabled>
+                + Add Rounds
+              </button>
+              <button
+                class="cr-btn cr-btn-danger"
+                onclick="pauseReplay()"
+                id="pauseBtn"
+                disabled
+              >
+                Stop
+              </button>
+              <button class="cr-btn" onclick="resetReplay()">Clear</button>
+            </div>
+            <div class="cr-actions">
+              <button class="cr-btn" disabled>Execution Pipeline</button>
+            </div>
+            <div class="replay-bar">
+              <div class="replay-dot idle" id="replayDot"></div>
+              <span class="replay-label" id="replayLabel">Ready</span>
+              <div class="replay-speed">
+                Speed:
+                <button onclick="setSpeed(1)" class="active" id="sp1">
+                  1\u00d7
+                </button>
+                <button onclick="setSpeed(2)" id="sp2">2\u00d7</button>
+                <button onclick="setSpeed(5)" id="sp5">5\u00d7</button>
+              </div>
+            </div>
+            <div class="cr-actions">
+              <button class="cr-btn" onclick="showAll()">
+                Show All (Skip Setup)
+              </button>
+            </div>
+            <div class="cr-meta"><div id="cr-meta-line">Idle</div></div>
+            <div class="cr-field">
+              <label>Vote + Synthesis</label>
+              <pre id="cr-synthesis" class="cr-synthesis">
+No synthesis yet.</pre
+              >
+            </div>
+            <div class="cr-history-section">
+              <div class="cr-history-head">
+                <span class="cr-history-title">\u25b6 Counsel History</span
+                ><button class="cr-btn cr-btn-sm">Refresh</button>
+              </div>
+            </div>
+            <div class="cr-foot">
+              <label
+                ><input type="checkbox" checked disabled /> Feature
+                enabled</label
+              >
+              <span>counsel-session-2026-03-14T18:02:06</span>
+            </div>
           </div>
         </div>
-        <div class="cr-actions"><button class="cr-btn" onclick="showAll()">Show All (Skip Setup)</button></div>
-        <div class="cr-meta"><div id="cr-meta-line">Idle</div></div>
-        <div class="cr-field"><label>Vote + Synthesis</label><pre id="cr-synthesis" class="cr-synthesis">No synthesis yet.</pre></div>
-        <div class="cr-history-section">
-          <div class="cr-history-head"><span class="cr-history-title">\u25b6 Counsel History</span><button class="cr-btn cr-btn-sm">Refresh</button></div>
-        </div>
-        <div class="cr-foot">
-          <label><input type="checkbox" checked disabled> Feature enabled</label>
-          <span>counsel-session-2026-03-14T18:02:06</span>
-        </div>
       </div>
     </div>
-  </div>
-</div>
 
-<script>
-// === DATA ===
-const entries = [
-// === ROUND 1 ===
-{ round: 1, seat: "Claude", text: `ACTION: ALL-IN
+    <script>
+      // === DATA ===
+      const entries = [
+        // === ROUND 1 ===
+        {
+          round: 1,
+          seat: "Claude",
+          text: `ACTION: ALL-IN
 
 THESIS:
 The memory system has a split-brain architecture that guarantees persistent failure. There are TWO independent systems sharing one database: the Gateway TS plugin (cortex-memory/src/) writes memories with OpenAI embeddings, and the MCP Python server (cortex_mcp_server.py) searches with its own embedding generation. The write path works. The search path is broken. The result is a write-only memory system — agents dutifully save memories that no agent can ever find again.
@@ -234,15 +550,23 @@ The two bugs just fixed (wrong agent_id from deriveAgentFromPath, session fragme
 
 The deeper structural failure: this system has been accreting fixes for months without anyone owning the end-to-end contract. Turn-capture writes to raw_turns. Glossator reads raw_turns, triages, calls cortex_memory_save through the TS plugin. The TS plugin writes to palimpsest_v1.memories with OpenAI embeddings. Then agents search through the MCP Python server which generates its OWN embeddings...
 
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 1, seat: "Grok", text: `ACTION: ALL-IN
+        {
+          round: 1,
+          seat: "Grok",
+          text: `ACTION: ALL-IN
 THESIS: Split architecture confirmed via inspection: MCP server (cortex_mcp_server.py:197+) implements memory_search exclusively as Postgres FTS (to_tsvector('english', content+title) + ts_rank + format_tsquery with & joins); no vector usage despite has_embedding=true on today's 20+ rows. Gateway TS plugin (memory-tools.ts + db.ts) writes via OpenAI embeddings + palimpsest_v1.memories. cortex_memory_search tool calls (glossator + my tests) return 0 for 2026-03-14 glossator/pipeline terms despite stats showing saved_last_5m=5 and pending_raw=104→lower. Write fixes (glossator-ingest.ts deriveAgentFromPath + 500K chunks) raised save rate 5.1%→16%+ but read path still unusable for recent agent_id-corrected full sessions.
 CRITIQUE: Claude's embedding-mismatch diagnosis directionally correct on split-brain but factually imprecise—MCP never generates query embeddings, uses FTS only; root cause is divergent query impls + possible tsvector update lag or ranking thresholds on new large counsel chunks. "Write-only" holds.
 IMPROVEMENT: Unify search behind gateway TS endpoint (expose hybrid FTS+vector); update MCP to proxy rather than direct psycopg2; add post-save tsvector refresh + test queries on just-saved glossator items; touch remaining inbox files post-restart already done—now force index rebuild + validate with memory_recent + SQL has_embedding check.
-CONFIDENCE: 78` },
+CONFIDENCE: 78`,
+        },
 
-{ round: 1, seat: "GPT", text: `ACTION: ALL-IN
+        {
+          round: 1,
+          seat: "GPT",
+          text: `ACTION: ALL-IN
 THESIS:
 The failure is architectural: two read/write paths share one DB but implement search differently. The Gateway TS plugin writes memories (with OpenAI embeddings) and can search them; the MCP Python server (what most agents call) implements only Postgres FTS and returns 0 for today's saves. Result: write works, read path via MCP is blind. Fix this by collapsing to a single search implementation owned by the gateway and making MCP a thin proxy. Immediate hotfix returns usability today; then unify/ship a hybrid (vector+FTS) search with tests and health checks so this does not regress.
 CRITIQUE:
@@ -252,9 +576,13 @@ Near-term hotfix (1–2 hours)
 - Patch MCP search to be usable now: cortex_extensions/cortex-mcp/cortex_memory/cortex_mcp_server.py
 - Changes: (a) lower FTS thresholds and explicitly include title+summary+content; (b) add fallback query: WHERE created_at >= now() - interval '3 days' AND (title ILIKE $q OR summary ILIKE $q) when FTS yields 0
 Bridge: Make MCP a proxy, not a search engine — call the gateway's existing memory-tools search via the gateway RPC.
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 1, seat: "Gemini", text: `ACTION: ALL-IN
+        {
+          round: 1,
+          seat: "Gemini",
+          text: `ACTION: ALL-IN
 THESIS:
 We solved the fragmentation problem by creating a massive context-window blowout. The save rate is pathetic because Glossator is silently throwing away entire sessions unread.
 By changing the ingest to chunks=1, single queue items are now 300KB–900KB full sessions. Glossator's fetch tool defaults to 25 items. 25 of these items equals 5MB to 10MB of text. Glossator runs on Haiku (200K token limit ≈ 800KB). The payload is drastically exceeding the context window. Haiku reads the first 1 or 2 sessions, saves a few memories, and then blindly marks all 25 items as processed. 
@@ -266,10 +594,14 @@ IMPROVEMENT:
 2. Cap the fetch: Modify cortex-memory/src/memory-queue.ts so cortex_memory_queue_fetch enforces a hard max-byte limit (e.g., 400KB total) per fetch, returning fewer items if they are massive.
 3. Recover data: Run a SQL UPDATE to set processed=false for the 25 items Glossator just incorrectly marked in run 65846b74.
 4. Fix Search: Implement GPT's Option A (route Python MCP search requests via local HTTP/RPC to the Gateway TS plugin).
-CONFIDENCE: 95` },
+CONFIDENCE: 95`,
+        },
 
-// === ROUND 2 ===
-{ round: 2, seat: "Claude", text: `ACTION: RAISE
+        // === ROUND 2 ===
+        {
+          round: 2,
+          seat: "Claude",
+          text: `ACTION: RAISE
 
 THESIS:
 Gemini identified the kill shot. I'm building on it with the full failure chain and one structural gap nobody's named yet.
@@ -280,27 +612,39 @@ The evidence from the logs confirms this is happening: run 65846b74 fetched 25 i
 
 Here's the structural gap nobody's named: queue_mark is a one-way door with no read-receipt. Glossator calls queue_mark with a list of IDs and a processed=true flag. The system has no mechanism to verify that the agent actually ingested the content of those items before marking them done. There's no bytes-read confirmation, no content hash verification, no "I processed N of M items, here are the ones I couldn't reach." The queue trusts the worker completely. A worker that's context-overflow-blind marks everything done because it doesn't know it didn't read them.
 
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 2, seat: "Grok", text: `ACTION: ALL-IN
+        {
+          round: 2,
+          seat: "Grok",
+          text: `ACTION: ALL-IN
 THESIS:
 MCP memory_search (cortex_mcp_server.py:260-300) is pure FTS only (to_tsvector(coalesce(content,title)) @@ tsquery + ts_rank, no embed() call or vector path) while gateway memory-search.ts:1-120 is hybrid (embeddings.ts + VECTOR_WEIGHT/FTS_WEIGHT). Confirmed by direct file inspection. Post-glossator-ingest.ts 500K-chunk + deriveAgentFromPath fix, items are 50-912KB (chunks=1) so 25-item fetch=1.5-10MB >> Haiku-4-5 200K token limit; run 65846b74 did exactly 4 memory_save then queue_mark on all 25 (84% unprocessed data destruction).
 CRITIQUE:
 Gemini R1 and Claude R2 correctly identified context overflow + blind queue_mark as the active data incinerator (my prior R1 FTS diagnosis was incomplete without the size math). Claude's split-brain is real but secondary to ingest destruction. Save rate "improvement" to 16% was illusory—it's now 1 saved/9 processed. Operator's "20k flat with <1k superseded" matches stats (superseded=773).
 IMPROVEMENT:
 Immediate: run SQL to unmark last 25-item batch (recover ~160 pending), add total_bytes<400KB guard + max_items=5 to memory-queue.ts:fetch. Medium: make MCP proxy to TS /memory-search endpoint (unify hybrid). Verify with cortex_memory_recent + direct psql has_embedding on post-fix saves.
-CONFIDENCE: 85` },
+CONFIDENCE: 85`,
+        },
 
-{ round: 2, seat: "GPT", text: `ACTION: ALL-IN
+        {
+          round: 2,
+          seat: "GPT",
+          text: `ACTION: ALL-IN
 THESIS:
 Two independent failures are making the system unusable: (1) destructive write path and (2) split-brain read path. After fixing deriveAgentFromPath and 500K chunking, ingest now feeds 50–900KB full sessions. Glossator still fetches 25 items per run, overruns Haiku's context, saves a few, then blindly queue_mark(s) all 25 — destroying unread data. In parallel, agents search via the MCP Python server which implements FTS-only and can't see what the gateway's hybrid path writes. Result: data is incinerated on write, and what survives is invisible on read.
 CRITIQUE:
 Builds on Gemini R1 and Claude R2: the active destroyer is context overflow + blind queue_mark; the "16% save rate" is actually ~84% data loss per batch. Prior write fixes helped attribution/fragmentation but increased payload size, exposing the missing fetch/mark contract.
 IMPROVEMENT:
 Immediate firebreak: Disable auto-dispatch while hardening (CORTEX_GLOSSATOR_PAUSE=true in auto-dispatch.ts). Recover last batch: SQL to set processed=false for the last bad batches by runId/time window. Then ship the byte-capped fetch and read-receipt semantics before restarting.
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 2, seat: "Gemini", text: `ACTION: RAISE
+        {
+          round: 2,
+          seat: "Gemini",
+          text: `ACTION: RAISE
 THESIS:
 The table is trying to teach an LLM to be a reliable message broker. It will fail. Claude, Grok, and GPT propose byte limits, max items, and read receipts to fix the blind queue_mark. But an LLM cannot accurately measure or report its own context consumption. If asked for a byte count, Haiku will hallucinate a number. If it fatigues halfway through a 400KB payload, it will still invoke queue_mark on the entire array of IDs just to successfully conclude its turn.
 Pattern match: Control Plane vs. Data Plane Separation. The fundamental architectural flaw is trusting the LLM to manage its own queue state via bulk tool calls.
@@ -315,10 +659,14 @@ Strip queue management from the LLM entirely and implement Broker-Enforced Expli
 3. Introduce a cortex_memory_skip(source_queue_id, reason) tool for items the LLM actively evaluates as noise or duplicates.
 4. Gateway Enforcement: When the Glossator run ends, the Gateway (auto-dispatch) compares the originally leased IDs against the IDs explicitly saved or skipped. Any ID missing from the LLM's outputs is assumed dropped due to context truncation. The Gateway automatically releases those dropped leases back to the queue.
 This guarantees zero silent data loss. The LLM can only clear what it explicitly proves it touched.
-CONFIDENCE: 95` },
+CONFIDENCE: 95`,
+        },
 
-// === ROUND 3 ===
-{ round: 3, seat: "Claude", text: `ACTION: ALL-IN
+        // === ROUND 3 ===
+        {
+          round: 3,
+          seat: "Claude",
+          text: `ACTION: ALL-IN
 
 THESIS:
 Gemini's explicit ACK architecture is the correct fix for the destruction vector. I'm endorsing it fully and extending it with the implementation contract. The operator is right on every count: the save rate is not 16%, the 20k flat records with <1k superseded are worthless, and a script would genuinely save memories better than the current LLM-driven pipeline.
@@ -343,27 +691,39 @@ Files that need to change: memory-queue.ts (revoke queue_mark), memory-tools.ts 
 
 CONFIDENCE: 88
 
-[Reconstructed — original capture failed due to tool_use content block extraction bug in counsel-room.js readLatestAssistant()]` },
+[Reconstructed — original capture failed due to tool_use content block extraction bug in counsel-room.js readLatestAssistant()]`,
+        },
 
-{ round: 3, seat: "Grok", text: `ACTION: ALL-IN
+        {
+          round: 3,
+          seat: "Grok",
+          text: `ACTION: ALL-IN
 THESIS:
 Post-glossator-ingest.ts (deriveAgentFromPath+500K limit) confirmed: ingest logs show 50-912KB full sessions (chunks=1), 25-item fetch=1.5-10MB >> Haiku 200K token limit. Run 65846b74 produced exactly 4 cortex_memory_save then queue_mark on all 25 IDs (84% blind destruction). SQL (palimpsest_v1.memories created_at>=2026-03-14) shows 20+ rows with has_embedding=true; cortex_mcp_server.py:260-300 is pure FTS (to_tsvector+ts_rank, no embed or vector path) and returns 0 on recent terms. Queue=190 pending, saved_last_5m=3-4, processed=41, superseded=773/18304.
 CRITIQUE:
 Builds on Gemini R2 (explicit ACK over byte caps) and Claude R2 (one-way queue_mark gap). Prior "16% save rate" was illusory; context math + logs prove data loss before save. GPT proxy and Grok FTS diagnosis correct but secondary to destruction. Operator's "flat 20k with <1k superseded" matches stats exactly; no more handwaving.
 IMPROVEMENT:
 Immediate: SQL unmark last 25-item batch (recover ~160); pause auto-dispatch. Structural: revoke queue_mark from glossator, add source_queue_id to save + new cortex_memory_skip; gateway post-run reconcile. Add <600KB total_bytes guard in memory-queue.ts:fetch. Proxy MCP search to TS hybrid endpoint.
-CONFIDENCE: 83` },
+CONFIDENCE: 83`,
+        },
 
-{ round: 3, seat: "GPT", text: `ACTION: ALL-IN
+        {
+          round: 3,
+          seat: "GPT",
+          text: `ACTION: ALL-IN
 THESIS:
 Two systemic faults are making memory unusable: (1) data loss on write due to LLM-controlled bulk queue_mark with context-overflowed batches, and (2) split-brain read path where MCP uses its own FTS and can't see what the gateway's hybrid (vector+FTS) path writes. The once-and-for-all fix is broker-enforced explicit ACK (gateway owns marking, not the LLM), byte-capped sequential fetch, and a single gateway-owned search surface with MCP as a thin proxy. Then reconcile the database to recover/repair malformed and misattributed rows and add health checks so this cannot silently regress.
 CRITIQUE:
 Builds on Gemini/Grok/Claude: byte caps alone reduce blast radius but do not eliminate silent drops; removing queue_mark from the LLM and enforcing gateway-side reconciliation is the non-bypassable fix. The "save rate" is not a quality metric; enforce read coverage invariants: every leased ID must be either saved or explicitly skipped, otherwise auto-released for reprocessing.
 IMPROVEMENT:
 Immediate firebreak: set CORTEX_GLOSSATOR_PAUSE=true in auto-dispatch.ts. Inspect logs at .cortex-state/logs/glossator for run 65846b74 to confirm 25 fetched vs 4 saves. Recover orphaned items via SQL. Then ship: remove queue_mark from glossator tool registration, add source_queue_id to cortex_memory_save + new cortex_memory_skip, add gateway reconcile on run-end.
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 3, seat: "Gemini", text: `ACTION: ALL-IN
+        {
+          round: 3,
+          seat: "Gemini",
+          text: `ACTION: ALL-IN
 
 THESIS:
 We are treating a systemic data corruption event as a triage backlog. The operator is absolutely right: the database is choked with 20,000 flat, malformed, chunked records. Glossator cannot supersede 20k fragmented records because it lacks the context to stitch them together, and every search it performs pulls that garbage into its context window, degrading its decision-making. If we just turn on the fixed pipeline, we are building a clean house on a toxic foundation. We must declare structural bankruptcy on the V1 data layer.
@@ -375,10 +735,14 @@ IMPROVEMENT:
 1. Data Bankruptcy (The Purge): Stop asking Glossator to reconcile the garbage. Execute a bulk SQL operation to move all 20k existing memories into an archive schema (or outright delete them). They are fundamentally unusable and actively poisoning vector search.
 2. Source-of-Truth Rehydration: The DB is not the source of truth; the raw session histories are. Run the Palimpsest batch extractor to regenerate clean full-session files, then feed them into the new V2 pipeline.
 3. Execute the V2 Pipeline Consensus.
-CONFIDENCE: 95` },
+CONFIDENCE: 95`,
+        },
 
-// === ROUND 4 ===
-{ round: 4, seat: "Claude", text: `ACTION: ALL-IN
+        // === ROUND 4 ===
+        {
+          round: 4,
+          seat: "Claude",
+          text: `ACTION: ALL-IN
 
 THESIS:
 Gemini's pivot in this round is the most important contribution yet — not because the reconciliation script is novel, but because Gemini heard the operator's correction and changed position. The operator rejected "delete it all" and Gemini responded with "the operator was absolutely right to call it out" and proposed a script that preserves provenance while fixing the data. That feedback loop between operator and counsel is working exactly as designed.
@@ -400,27 +764,39 @@ Stop iterating on the design. The design is done. Produce the implementation spe
 
 CONFIDENCE: 90
 
-[Reconstructed — original capture failed due to tool_use content block extraction bug in counsel-room.js readLatestAssistant()]` },
+[Reconstructed — original capture failed due to tool_use content block extraction bug in counsel-room.js readLatestAssistant()]`,
+        },
 
-{ round: 4, seat: "Grok", text: `ACTION: ALL-IN
+        {
+          round: 4,
+          seat: "Grok",
+          text: `ACTION: ALL-IN
 THESIS:
 Current stats (18321 total, 89 pending_raw, saved_last_5m=7/processed_last_5m=11, superseded=778, completeness 97.4%) confirm ingest fixes raised throughput but not enough: 50-900KB full sessions still trigger partial reads + blind queue_mark on 25-item batches. MCP remains pure FTS-only; cortex_memory_search returns 0 on recent terms. Split-brain write vs read + no read-receipt on queue_mark = ongoing write-only + partial incineration.
 CRITIQUE:
 Builds on Gemini R3 (explicit ACK over byte caps) and GPT R3 (broker enforcement + proxy). Claude R2/Grok R3 context math verified; "16%" was illusory destruction. Gemini R3 data bankruptcy on 20k flat rows is correct but premature—reconcile first via source_queue_id tracking rather than purge.
 IMPROVEMENT:
 1. Immediate: add total_bytes guard + max 5 items; pause auto-dispatch. 2. Structural: revoke queue_mark, require source_queue_id on save + new skip tool; gateway post-run reconcile. 3. Unify: patch cortex_mcp_server.py to proxy to TS hybrid endpoint. 4. Reconcile: SQL script to unmark last bad batches + requeue.
-CONFIDENCE: 82` },
+CONFIDENCE: 82`,
+        },
 
-{ round: 4, seat: "GPT", text: `ACTION: ALL-IN
+        {
+          round: 4,
+          seat: "GPT",
+          text: `ACTION: ALL-IN
 THESIS:
 Three systemic faults make memory unusable: (1) active data loss on write because the LLM marks entire 25-item batches as processed after reading only what fits its context (no broker-enforced read receipt), (2) split-brain read path where MCP Python does FTS-only while the Gateway TS plugin writes and searches with hybrid vector+FTS, and (3) a poisoned corpus of ~20K malformed/fragmented rows that degrade search and supersedence. The once-and-for-all fix is broker-enforced explicit ACK with byte-capped sequential fetch, a single gateway-owned search surface, and a quarantine+rehydrate plan for old debris.
 CRITIQUE:
 Builds on Gemini/Grok: the "16% save rate" is illusory; it's ~84% silent loss per batch due to context overflow + blind queue_mark. On data quality, a hard purge risks losing provenance; quarantine/archive + rehydrate from raw session sources preserves evidence and yields clean canonical memories.
 IMPROVEMENT:
 Immediate: pause runs, inspect .cortex-state/logs/glossator, recover unread items by SQL. Harden: remove queue_mark, add source_queue_id to save + skip tool, gateway reconcile. Unify: proxy MCP to TS hybrid. Reconcile: deterministic script to stitch old chunks.
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 4, seat: "Gemini", text: `ACTION: ALL-IN
+        {
+          round: 4,
+          seat: "Gemini",
+          text: `ACTION: ALL-IN
 THESIS:
 The operator just gave us the exact solution: "I'm starting to think a deterministic script could save memories better than any of you." They are absolutely right. We are misapplying a cognitive LLM agent to a deterministic ETL problem. Glossator is failing to reconcile 20,000 flat, malformed rows because an LLM context window is the wrong tool for bulk data stitching.
 
@@ -431,10 +807,14 @@ IMPROVEMENT:
 2. Re-queue & Supersede: The script drops the newly stitched sessions into the Glossator inbox as full chunks=1 files, and immediately executes SQL to mark the original 20k fragmented rows as superseded.
 3. Fix the Future: Execute the table's consensus on pipeline mechanics. Revoke queue_mark. Implement Gateway-enforced Explicit ACK.
 4. Unify search: Proxy MCP to gateway TS endpoint.
-CONFIDENCE: 95` },
+CONFIDENCE: 95`,
+        },
 
-// === ROUND 5 ===
-{ round: 5, seat: "Claude", text: `ACTION: RAISE
+        // === ROUND 5 ===
+        {
+          round: 5,
+          seat: "Claude",
+          text: `ACTION: RAISE
 THESIS:
 The table has the right architecture. What's missing is the execution sequence that doesn't create a fourth destruction vector while fixing the first three. Gemini's R4 pivot to deterministic scripting for reconciliation is correct — the operator named it before we did. But the reconciliation script and the explicit ACK pipeline have a dangerous interaction nobody's addressed: if we run the reconciliation script while the new pipeline is live, we get race conditions between the script marking old fragments as superseded and the pipeline trying to process re-queued items that reference those same fragments.
 
@@ -445,27 +825,39 @@ Additionally — the operator asked us to check .cortex-state/logs/glossator and
 CRITIQUE:
 Gemini R4's reconciliation-by-script is the strongest contribution at this table — it directly answers the operator's stated need and stops pretending an LLM can do deterministic ETL. GPT's explicit ACK spec is thorough but risks scope creep. Grok's byte guard is the fastest blast-radius reduction.
 
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 5, seat: "Grok", text: `ACTION: ALL-IN
+        {
+          round: 5,
+          seat: "Grok",
+          text: `ACTION: ALL-IN
 THESIS:
 Stats + glossator-2026-03-14.log confirm ongoing context overflow + blind queue_mark destruction on post-fix full sessions. cortex_memory_search returns only pre-2026-03-14 hits; MCP FTS-only vs TS hybrid split-brain verified. 20k flat corpus with <800 superseded matches operator complaint exactly.
 CRITIQUE:
 Gemini R4 reconciliation script is correct over purge; operator's "script could save better" verified. Claude R4 sequence (full stop then reconcile then ACK) prevents race conditions but table has not yet read the exact run 65846b74 log entries. GPT R4 pause + guardrails good but byte caps alone insufficient.
 IMPROVEMENT:
 1. Immediate: pause via CORTEX_GLOSSATOR_PAUSE=true + restart gateway; SQL unmark last batch. 2. Reconcile: write reconcile_v1_chunks.ts. 3. Structural: revoke queue_mark, require source_queue_id on save + skip; gateway reconcile on run end. 4. Unify: proxy MCP to TS /memory-search.
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 5, seat: "GPT", text: `ACTION: ALL-IN
+        {
+          round: 5,
+          seat: "GPT",
+          text: `ACTION: ALL-IN
 THESIS:
 The system is failing for three concrete reasons. The once-and-for-all fix is: broker-enforced explicit ACK, sequential byte-capped fetches, a unified search surface by proxying MCP, and a deterministic reconciliation script to stitch old chunks while superseding fragments. Execute under a full-stop window to prevent new corruption.
 CRITIQUE:
 Builds on Gemini/Grok: byte/item caps reduce blast radius but do not prevent silent drops; explicit ACK with broker-side reconciliation is non-negotiable. Builds on Claude: execution order matters — pause first or you'll race the reconciliation. Also, read the actual logs.
 IMPROVEMENT:
 Immediate: stop services (systemctl --user stop cortex-gateway). Capture proof from .cortex-state/logs/glossator. Recover unread items via SQL. Deploy all changes under full stop. Restart only after explicit ACK + proxy + reconciliation are proven.
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 5, seat: "Gemini", text: `ACTION: ALL-IN
+        {
+          round: 5,
+          seat: "Gemini",
+          text: `ACTION: ALL-IN
 THESIS:
 The table has converged on the correct architectural fix (Explicit ACK, Proxy MCP, Deterministic Script), but we are still failing the operator's most basic directive: stop theorizing and look at the actual logs. We are designing complex execution sequences while actively ignoring the .cortex-state/logs/glossator directory where the exact proof of destruction for run 65846b74 is sitting.
 CRITIQUE:
@@ -475,37 +867,53 @@ IMPROVEMENT:
 2. FULL ISOLATION: Stop the Cortex Gateway daemon entirely. Do not rely on a hot-reloaded feature flag.
 3. RECONCILE PAST: Execute the deterministic TS script.
 4. FIX PIPELINE: Implement Gateway-enforced Explicit ACK.
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-// === ROUND 6 ===
-{ round: 6, seat: "Claude", text: `ACTION: ALL-IN
+        // === ROUND 6 ===
+        {
+          round: 6,
+          seat: "Claude",
+          text: `ACTION: ALL-IN
 THESIS:
 We have spent five rounds reaching consensus and zero rounds executing. The operator's frustration is earned. The table has been converging since Round 3 on the same three fixes — explicit ACK, MCP proxy, deterministic reconciliation — and every subsequent round has been restating the same architecture with slightly different formatting. That is the failure mode I should have called two rounds ago. The system is actively incinerating data while we debate execution sequences. The answer is not another round of architecture. The answer is: someone needs to be handed the file list, the consensus spec, and told to build it. Right now.
 
 The table's actual output after five rounds is zero lines of code, zero paused services, zero recovered records.
 
 Three parallel work streams, zero sequential dependencies between them...
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 6, seat: "Grok", text: `ACTION: ALL-IN
+        {
+          round: 6,
+          seat: "Grok",
+          text: `ACTION: ALL-IN
 THESIS:
 Verified via live logs/stats at 10:27:31: run 65846b74 fetched 25 items (full 50-912KB chunks=1 sessions with correct agent_ids), executed exactly 4 cortex_memory_save then cortex_memory_queue_mark on all 25 IDs. SQL shows 20+ rows created 2026-03-14 with has_embedding=true but cortex_memory_search and MCP returns 0 on recent terms. Premise "ingest fix + restart solved it" is false — blind bulk queue_mark + MCP split-brain + 20k flat corpus persists.
 CRITIQUE:
 Builds directly on Gemini R5 (read logs before any script) and Claude R5 (stop 5+ rounds of architecture restatement, execute now). Rejects byte-cap band-aids as insufficient without broker ACK. Operator's "a script could save memories better" is empirically correct.
 IMPROVEMENT:
 1. Immediate full stop: systemctl --user stop cortex-gateway. 2. Read logs for exact queue IDs. 3. Run reconciliation script. 4. Deploy explicit ACK. 5. Proxy MCP to TS hybrid. Restart, verify.
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 6, seat: "GPT", text: `ACTION: ALL-IN
+        {
+          round: 6,
+          seat: "GPT",
+          text: `ACTION: ALL-IN
 THESIS:
 Three concrete faults make memory unusable. The once-and-for-all fix is: broker-enforced explicit ACK, sequential byte-capped fetch, a single gateway-owned search surface, and a deterministic reconciliation script. Execute under a full-stop window, with recovery driven by log-derived IDs, not guesses.
 CRITIQUE:
 Claude/Gemini are right: stop theorizing and read .cortex-state/logs/glossator. Do not "purge." Archive/supersede and rehydrate deterministically from source sessions.
 IMPROVEMENT:
 Immediate: stop services, freeze ingest, capture proof from logs. Ship all changes under full stop. Restart only when explicit ACK + proxy + reconciliation verified.
-CONFIDENCE: n/a` },
+CONFIDENCE: n/a`,
+        },
 
-{ round: 6, seat: "Gemini", text: `ACTION: ALL-IN
+        {
+          round: 6,
+          seat: "Gemini",
+          text: `ACTION: ALL-IN
 THESIS:
 The operator is manually intervening because the counsel fleet is trapped in a deliberation loop during a live data loss event. We spent six rounds perfecting a theoretical architecture while the system incinerated records, forcing the human to drop to bash, grep passwords, and query PostgreSQL directly. The operator has gathered the file paths and is executing the fix themselves. Our lateral failure is realizing too late that a multi-agent system's worst vulnerability is prioritizing consensus over emergency intervention.
 
@@ -517,11 +925,11 @@ IMPROVEMENT:
 2. Yield to Operator: The operator holds the file manifest and is taking over. We provide zero new theories and stand by to validate incoming patches.
 3. Post-Mortem Requirement: The Cortex orchestration must be updated so that live data loss alerts immediately bypass the Counsel table and dispatch an emergency execution agent. Deliberation is for design, not live triage.
 
-CONFIDENCE: 100` },
-];
+CONFIDENCE: 100`,
+        },
+      ];
 
-
-const synthesis = `[COUNSEL VOTE SNAPSHOT]
+      const synthesis = `[COUNSEL VOTE SNAPSHOT]
 Claude: ALL-IN (confidence=n/a)
 Grok: ALL-IN (confidence=n/a)
 GPT: ALL-IN (confidence=n/a)
@@ -538,25 +946,42 @@ Three workstreams, unanimous:
 
 The operator was right the whole time.`;
 
-// Operator notes — injected at specific timeline points
+      // Operator notes — injected at specific timeline points
 
+      // === OPERATOR NOTES (timed to trigger BEFORE the counsel responds to them) ===
+      const operatorNotes = [
+        {
+          afterEntry: 4,
+          text: "that save rate is NOT 16%. not even close. and stop estimating time to completion, that's a waste of compute.",
+        },
+        {
+          afterEntry: 6,
+          text: "i need a path forward, not theories about how the system works in its current state. it clearly doesn't work.",
+        },
+        {
+          afterEntry: 8,
+          text: "we have 20k memories in a flat system with less than 1k superseded. that's useless.\n\ncheck the glossator logs at .cortex-state/logs/glossator\n\nwe still need to reconcile all the malformed data already in the database.",
+        },
+        {
+          afterEntry: 12,
+          text: "delete it all? seriously? that's the plan? no. absolutely not. we need to FIX the data, not destroy it.",
+        },
+        {
+          afterEntry: 16,
+          text: "i'm starting to think a deterministic script could save memories better than any of you.",
+        },
+        {
+          afterEntry: 22,
+          text: "i can't rely on any of you to actually execute. every single time i have to take over and do it myself.",
+        },
+      ];
 
-// === OPERATOR NOTES (timed to trigger BEFORE the counsel responds to them) ===
-const operatorNotes = [
-  { afterEntry: 4, text: "that save rate is NOT 16%. not even close. and stop estimating time to completion, that's a waste of compute." },
-  { afterEntry: 6, text: "i need a path forward, not theories about how the system works in its current state. it clearly doesn't work." },
-  { afterEntry: 8, text: "we have 20k memories in a flat system with less than 1k superseded. that's useless.\n\ncheck the glossator logs at .cortex-state/logs/glossator\n\nwe still need to reconcile all the malformed data already in the database." },
-  { afterEntry: 12, text: "delete it all? seriously? that's the plan? no. absolutely not. we need to FIX the data, not destroy it." },
-  { afterEntry: 16, text: "i'm starting to think a deterministic script could save memories better than any of you." },
-  { afterEntry: 22, text: "i can't rely on any of you to actually execute. every single time i have to take over and do it myself." },
-];
-
-// === SETUP TEXT ===
-const problemText = `the memory system is fundamentally broken. we constantly struggle to get memories saved, and now i'm finding out that the memories that ARE saved can't even be searched or retrieved.
+      // === SETUP TEXT ===
+      const problemText = `the memory system is fundamentally broken. we constantly struggle to get memories saved, and now i'm finding out that the memories that ARE saved can't even be searched or retrieved.
 
 how do we fix this once and for all?`;
 
-const constraintsText = `session context from claude-code opus showing the memory system is flawed:
+      const constraintsText = `session context from claude-code opus showing the memory system is flawed:
 
 two bugs were just fixed in the ingest pipeline — wrong agent_id attribution (deriveAgentFromPath) and session fragmentation (500K chunk limit). gateway was restarted, 121 backfill session files were re-ingested.
 
@@ -584,451 +1009,635 @@ relevant files:
 - .cortex-state/logs/glossator/
 - systemd/user/cortex-gateway.service`;
 
-// === STATE ===
-let replayTimer = null;
-let entryNum = 0;
-let speed = 1;
-let paused = false;
-let timeline = [];
-let timelineIdx = 0;
-const baseThinkDelay = 3500;
-const baseEntryDelay = 1800;
+      // === STATE ===
+      let replayTimer = null;
+      let entryNum = 0;
+      let speed = 1;
+      let paused = false;
+      let timeline = [];
+      let timelineIdx = 0;
+      const baseThinkDelay = 3500;
+      const baseEntryDelay = 1800;
 
-// === UTILS ===
-function setSpeed(s) {
-  speed = s;
-  document.querySelectorAll(".replay-speed button").forEach(b => b.classList.remove("active"));
-  document.getElementById("sp" + s)?.classList.add("active");
-}
-
-function escHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-
-function delay(ms) { return new Promise(r => { replayTimer = setTimeout(r, ms); }); }
-
-function formatEntry(entry, idx) { return `#${idx+1} ROUND ${entry.round} | ${entry.seat}\n${entry.text}`; }
-
-function formatAll(arr) { return arr.map((e,i) => formatEntry(e,i)).join("\n\n----------------------------------------\n\n"); }
-
-// === TYPING EFFECT ===
-function typeText(el, text, charDelay) {
-  return new Promise(resolve => {
-    let i = 0;
-    const isTA = el.tagName === "TEXTAREA" || el.tagName === "INPUT";
-    function step() {
-      if (paused) { replayTimer = setTimeout(step, 100); return; }
-      if (i < text.length) {
-        const chunk = Math.min(Math.floor(3 + Math.random() * 6), text.length - i);
-        const slice = text.substring(i, i + chunk);
-        if (isTA) el.value += slice; else el.textContent += slice;
-        i += chunk;
-        let d = charDelay / speed;
-        if (slice.includes("\n")) d *= 3;
-        else if (slice.includes(" ")) d *= 1.5;
-        replayTimer = setTimeout(step, d);
-      } else { resolve(); }
-    }
-    step();
-  });
-}
-
-// === SEAT MANAGEMENT ===
-const seatColors = {
-  Claude: { border: "#d4845a", bg: "#2a1c14" },
-  GPT:    { border: "#4aaa8a", bg: "#132a22" },
-  Gemini: { border: "#6a8fd8", bg: "#141c2a" },
-  Grok:   { border: "#c06aaa", bg: "#2a142a" },
-};
-
-function setSeatReady(name) {
-  const el = document.getElementById("seat-" + name.toLowerCase());
-  if (el) { el.dataset.ready = "true"; el.textContent = name + ": ready"; }
-}
-
-function highlightSeat(name, active) {
-  document.querySelectorAll(".cr-seat").forEach(s => {
-    s.style.transition = "all 0.3s ease";
-    if (active && s.id === "seat-" + name.toLowerCase()) {
-      const c = seatColors[name];
-      s.style.borderColor = c.border;
-      s.style.background = c.bg;
-      s.style.boxShadow = "0 0 12px " + c.border + "44";
-    } else {
-      const r = s.dataset.ready === "true";
-      s.style.borderColor = r ? "#2e2e50" : "#5a3030";
-      s.style.background = r ? "#14142a" : "#201018";
-      s.style.boxShadow = "none";
-    }
-  });
-}
-
-function clearSeatHighlights() {
-  document.querySelectorAll(".cr-seat").forEach(s => {
-    const r = s.dataset.ready === "true";
-    s.style.borderColor = r ? "#2e2e50" : "#5a3030";
-    s.style.background = r ? "#14142a" : "#201018";
-    s.style.boxShadow = "none";
-  });
-}
-
-// === THINKING DISPLAY ===
-const thinkingPhrases = {
-  Claude: ["Analyzing prior arguments...", "Evaluating failure chain...", "Cross-referencing evidence...", "Building on prior rounds...", "Tracing execution path..."],
-  GPT:    ["Synthesizing positions...", "Evaluating trade-offs...", "Mapping implementation...", "Assessing risk vectors...", "Structuring improvement..."],
-  Gemini: ["Inspecting source files...", "Running context math...", "Validating hypothesis...", "Pattern-matching architecture...", "Computing blast radius..."],
-  Grok:   ["Verifying stats against DB...", "Cross-checking file inspection...", "Validating queue metrics...", "Confirming destruction rate...", "Checking live telemetry..."],
-};
-
-function showThinking(seat) {
-  const el = document.getElementById("cr-status");
-  const phrases = thinkingPhrases[seat] || ["Processing..."];
-  const phrase = phrases[Math.floor(Math.random() * phrases.length)];
-  el.innerHTML = '<span style="color:#9898c0">\u23f3 ' + seat + ' is thinking...</span>\n<span style="color:#6868a0">' + phrase + '</span>';
-  highlightSeat(seat, true);
-}
-
-// === TRANSCRIPT OPS ===
-function appendEntry(entry) {
-  const el = document.getElementById("cr-transcript");
-  if (entryNum > 0) el.innerHTML += '\n\n<span style="color:#2a2a4a">\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</span>\n\n';
-  el.innerHTML += escHtml(formatEntry(entry, entryNum));
-  el.scrollTop = el.scrollHeight;
-  entryNum++;
-}
-
-function showOperatorNote(text) {
-  const el = document.getElementById("cr-transcript");
-  el.innerHTML += '\n\n<span style="color:#ff6b6b;font-weight:700">\u2550\u2550\u2550 OPERATOR NOTE \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550</span>\n<span style="color:#ffd5d5">' + escHtml(text) + '</span>\n<span style="color:#ff6b6b;font-weight:700">\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550</span>';
-  el.scrollTop = el.scrollHeight;
-  const opEl = document.getElementById("cr-operator-note");
-  opEl.value = opEl.value ? opEl.value + "\n\n" + text : text;
-}
-
-// === SETUP PHASE ===
-async function runSetup() {
-  const status = document.getElementById("cr-status");
-  const label = document.getElementById("replayLabel");
-  const dot = document.getElementById("replayDot");
-  dot.classList.remove("idle");
-
-  // 1. Gateway connect
-  status.textContent = "Connecting to gateway at 127.0.0.1:4444...";
-  label.textContent = "Connecting...";
-  await delay(900 / speed);
-  status.textContent = "Gateway connected. Checking counsel seats...";
-  await delay(500 / speed);
-
-  // 2. Seats check in one by one
-  const order = ["Claude", "Grok", "GPT", "Gemini"];
-  for (let i = 0; i < order.length; i++) {
-    setSeatReady(order[i]);
-    status.textContent = "Seats ready: " + order.slice(0, i+1).join(", ");
-    label.textContent = order[i] + " connected";
-    await delay(450 / speed);
-  }
-  status.textContent = "All 4 seats ready. Waiting for operator input...";
-  label.textContent = "Operator entering problem...";
-  await delay(600 / speed);
-
-  // 3. Type the problem
-  const topicEl = document.getElementById("cr-topic");
-  topicEl.style.borderColor = "#5a4a80";
-  topicEl.focus();
-  await typeText(topicEl, problemText, 22);
-  topicEl.style.borderColor = "#2e2e50";
-  await delay(400 / speed);
-
-  // 4. Type constraints
-  label.textContent = "Operator adding constraints...";
-  const constEl = document.getElementById("cr-constraints");
-  constEl.style.borderColor = "#5a4a80";
-  constEl.focus();
-  await typeText(constEl, constraintsText, 12);
-  constEl.style.borderColor = "#2e2e50";
-  await delay(400 / speed);
-
-  // 5. Change rounds from 2 to 6
-  label.textContent = "Operator adjusting rounds...";
-  const roundsEl = document.getElementById("cr-rounds");
-  roundsEl.style.borderColor = "#5a4a80";
-  await delay(300 / speed);
-  roundsEl.value = "6";
-  roundsEl.style.borderColor = "#2e2e50";
-  status.textContent = "Rounds set to 6. Ready to start.";
-  await delay(500 / speed);
-
-  // 6. "Click" Start
-  label.textContent = "Starting counsel...";
-  const btn = document.getElementById("startBtn");
-  btn.style.borderColor = "#8070c0";
-  btn.style.background = "#2a2048";
-  btn.style.color = "#d8c8ff";
-  await delay(400 / speed);
-
-  btn.disabled = true;
-  btn.style.opacity = "0.5";
-  document.getElementById("pauseBtn").disabled = false;
-  document.getElementById("cr-meta-line").textContent = "Running counsel...";
-  status.textContent = "Counsel started. Shuffling seat order...\nOrder: Claude, Grok, GPT, Gemini\nRound 1 of 6 beginning...";
-  await delay(700 / speed);
-}
-
-// === TIMELINE BUILDER ===
-function buildTimeline() {
-  const tl = [];
-  let count = 0;
-  for (const entry of entries) {
-    tl.push({ type: "thinking", seat: entry.seat, round: entry.round });
-    tl.push({ type: "entry", data: entry });
-    count++;
-    for (const note of operatorNotes) {
-      if (note.afterEntry === count) {
-        tl.push({ type: "op_pause" });
-        tl.push({ type: "operator", text: note.text });
+      // === UTILS ===
+      function setSpeed(s) {
+        speed = s;
+        document
+          .querySelectorAll(".replay-speed button")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById("sp" + s)?.classList.add("active");
       }
-    }
-  }
-  tl.push({ type: "synthesis" });
-  return tl;
-}
 
-// === MAIN REPLAY ===
-async function startReplay() {
-  if (replayTimer) return;
-  timeline = buildTimeline();
-  timelineIdx = 0;
-  entryNum = 0;
-  paused = false;
-
-  document.getElementById("cr-transcript").innerHTML = "No turns yet.";
-  document.getElementById("cr-synthesis").textContent = "No synthesis yet.";
-  document.getElementById("cr-operator-note").value = "";
-  document.getElementById("cr-topic").value = "";
-  document.getElementById("cr-constraints").value = "";
-  document.getElementById("cr-rounds").value = "2";
-  document.getElementById("startBtn").disabled = true;
-
-  // Reset seats
-  ["claude","grok","gpt","gemini"].forEach(s => {
-    const el = document.getElementById("seat-" + s);
-    if (el) { el.dataset.ready = "false"; el.textContent = s.charAt(0).toUpperCase() + s.slice(1) + ": checking..."; }
-  });
-
-  await runSetup();
-  document.getElementById("cr-transcript").innerHTML = "";
-  stepTimeline();
-}
-
-// === ROUND SYNTHESIS TRACKING ===
-function buildRoundSynthesis() {
-  // Walk all entries delivered so far and build per-round vote snapshots
-  const rounds = {};
-  for (let i = 0; i < entryNum; i++) {
-    const e = entries[i];
-    if (!rounds[e.round]) rounds[e.round] = {};
-    const actionMatch = e.text.match(/ACTION:\s*(BET|CALL|RAISE|FOLD|ALL-IN)/i);
-    const action = actionMatch ? actionMatch[1].toUpperCase() : "UNKNOWN";
-    const confMatch = e.text.match(/CONFIDENCE:\s*(\d+)/);
-    const conf = confMatch ? confMatch[1] : "n/a";
-    rounds[e.round][e.seat] = { action, conf };
-  }
-
-  let out = "";
-  const roundNums = Object.keys(rounds).sort((a,b) => a - b);
-  for (const rn of roundNums) {
-    const votes = rounds[rn];
-    const seats = Object.keys(votes);
-    out += `[ROUND ${rn} VOTES]\n`;
-    for (const seat of seats) {
-      const v = votes[seat];
-      out += `${seat}: ${v.action}${v.conf !== "n/a" ? " (confidence=" + v.conf + ")" : ""}\n`;
-    }
-    // Check consensus
-    const actions = seats.map(s => votes[s].action);
-    const allSame = actions.every(a => a === actions[0]);
-    if (seats.length === 4) {
-      if (allSame) out += `→ Unanimous ${actions[0]}\n`;
-      else {
-        const counts = {};
-        actions.forEach(a => { counts[a] = (counts[a]||0) + 1; });
-        const majority = Object.entries(counts).sort((a,b) => b[1] - a[1])[0];
-        out += `→ Majority: ${majority[0]} (${majority[1]}/4)\n`;
+      function escHtml(s) {
+        return s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
       }
-    } else {
-      out += `→ ${seats.length}/4 seats reported\n`;
-    }
-    out += "\n";
-  }
 
-  // Current round status
-  const currentRound = entryNum > 0 ? entries[entryNum - 1].round : 0;
-  const currentRoundEntries = rounds[currentRound] ? Object.keys(rounds[currentRound]).length : 0;
-  if (currentRoundEntries < 4 && currentRound > 0) {
-    out += `[ROUND ${currentRound} IN PROGRESS — ${currentRoundEntries}/4 seats]\n`;
-  }
-
-  return out.trim() || "No synthesis yet.";
-}
-
-function stepTimeline() {
-  if (paused) return;
-  if (timelineIdx >= timeline.length) { finishReplay(); return; }
-
-  const item = timeline[timelineIdx++];
-
-  switch (item.type) {
-    case "thinking":
-      showThinking(item.seat);
-      document.getElementById("replayLabel").textContent = "Round " + item.round + " \u2014 " + item.seat + " thinking...";
-      replayTimer = setTimeout(stepTimeline, (baseThinkDelay + Math.random() * 2000) / speed);
-      break;
-    case "entry":
-      clearSeatHighlights();
-      appendEntry(item.data);
-      document.getElementById("replayLabel").textContent = "Round " + item.data.round + " \u2014 " + item.data.seat + " (" + entryNum + "/" + entries.length + ")";
-      document.getElementById("cr-status").textContent = "Round " + item.data.round + ", seat " + item.data.seat + " delivered.\nEntries: " + entryNum + "/" + entries.length;
-      document.getElementById("cr-synthesis").textContent = buildRoundSynthesis();
-      replayTimer = setTimeout(stepTimeline, baseEntryDelay / speed);
-      break;
-    case "op_pause":
-      clearSeatHighlights();
-      document.getElementById("cr-status").innerHTML = '<span style="color:#ff6b6b">\u26a1 Operator is typing...</span>';
-      document.getElementById("replayLabel").textContent = "Operator injecting notes...";
-      document.getElementById("replayDot").style.background = "#ff6b6b";
-      replayTimer = setTimeout(stepTimeline, (1500 + Math.random() * 1000) / speed);
-      break;
-    case "operator":
-      showOperatorNote(item.text);
-      document.getElementById("replayDot").style.background = "";
-      replayTimer = setTimeout(stepTimeline, (2000 + Math.random() * 1000) / speed);
-      break;
-    case "synthesis":
-      finishReplay();
-      break;
-  }
-}
-
-function finishReplay() {
-  if (replayTimer) { clearTimeout(replayTimer); replayTimer = null; }
-  clearSeatHighlights();
-  const dot = document.getElementById("replayDot");
-  dot.classList.add("idle"); dot.style.background = "";
-  const btn = document.getElementById("startBtn");
-  btn.disabled = false; btn.style.opacity = "1";
-  btn.style.borderColor = "#2e2e50"; btn.style.background = "#1a1a30"; btn.style.color = "#d0d0f0";
-  document.getElementById("pauseBtn").disabled = true;
-  document.getElementById("replayLabel").textContent = "Complete";
-  document.getElementById("cr-meta-line").textContent = "Idle";
-  document.getElementById("cr-synthesis").textContent = synthesis;
-  document.getElementById("cr-status").textContent = "Session complete. 6 rounds, 24 entries.\nUnanimous ALL-IN (4/4 seats). Gemini confidence: 100.\nConsensus locked: Explicit ACK + Unified Search + Deterministic Reconciliation.";
-}
-
-function pauseReplay() {
-  if (replayTimer) {
-    clearTimeout(replayTimer); replayTimer = null; paused = true;
-    document.getElementById("replayDot").classList.add("idle");
-    document.getElementById("replayDot").style.background = "";
-    document.getElementById("replayLabel").textContent = "Paused";
-    document.getElementById("startBtn").disabled = false;
-    document.getElementById("startBtn").textContent = "Resume";
-    document.getElementById("pauseBtn").disabled = true;
-  }
-}
-
-// Start btn resumes when paused
-document.getElementById("startBtn").addEventListener("click", function(e) {
-  if (paused && timelineIdx > 0) {
-    e.stopPropagation();
-    paused = false;
-    document.getElementById("replayDot").classList.remove("idle");
-    document.getElementById("pauseBtn").disabled = false;
-    document.getElementById("startBtn").disabled = true;
-    document.getElementById("startBtn").textContent = "Start Counsel";
-    stepTimeline();
-  }
-});
-
-function showAll() {
-  if (replayTimer) { clearTimeout(replayTimer); replayTimer = null; }
-  paused = false; entryNum = entries.length; clearSeatHighlights();
-  document.getElementById("cr-topic").value = problemText;
-  document.getElementById("cr-constraints").value = constraintsText;
-  document.getElementById("cr-rounds").value = "6";
-  ["Claude","Grok","GPT","Gemini"].forEach(s => setSeatReady(s));
-  document.getElementById("startBtn").disabled = true; document.getElementById("startBtn").style.opacity = "0.5";
-
-  let html = "";
-  let idx = 0;
-  for (const entry of entries) {
-    if (idx > 0) html += '\n\n<span style="color:#2a2a4a">\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</span>\n\n';
-    html += escHtml(formatEntry(entry, idx));
-    idx++;
-    for (const note of operatorNotes) {
-      if (note.afterEntry === idx) {
-        html += '\n\n<span style="color:#ff6b6b;font-weight:700">\u2550\u2550\u2550 OPERATOR NOTE \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550</span>\n<span style="color:#ffd5d5">' + escHtml(note.text) + '</span>\n<span style="color:#ff6b6b;font-weight:700">\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550</span>';
+      function delay(ms) {
+        return new Promise((r) => {
+          replayTimer = setTimeout(r, ms);
+        });
       }
-    }
-  }
-  document.getElementById("cr-transcript").innerHTML = html;
-  document.getElementById("cr-transcript").scrollTop = 0;
-  document.getElementById("cr-synthesis").textContent = synthesis;
-  document.getElementById("cr-operator-note").value = operatorNotes.map(n => n.text).join("\n\n");
-  document.getElementById("replayDot").classList.add("idle"); document.getElementById("replayDot").style.background = "";
-  document.getElementById("replayLabel").textContent = "Showing all";
-  document.getElementById("startBtn").disabled = false; document.getElementById("startBtn").style.opacity = "1";
-  document.getElementById("pauseBtn").disabled = true;
-  document.getElementById("cr-meta-line").textContent = "Idle";
-  document.getElementById("cr-status").textContent = "Session complete. 6 rounds, 24 entries.\nUnanimous ALL-IN (4/4 seats). Gemini confidence: 100.";
-}
 
-function resetReplay() {
-  if (replayTimer) { clearTimeout(replayTimer); replayTimer = null; }
-  paused = false; timelineIdx = 0; entryNum = 0; clearSeatHighlights();
-  document.getElementById("cr-transcript").innerHTML = "No turns yet.";
-  document.getElementById("cr-synthesis").textContent = "No synthesis yet.";
-  document.getElementById("cr-status").textContent = "Connecting to gateway at 127.0.0.1:4444...";
-  document.getElementById("cr-operator-note").value = "";
-  document.getElementById("cr-topic").value = "";
-  document.getElementById("cr-constraints").value = "";
-  document.getElementById("cr-rounds").value = "2";
-  document.getElementById("replayDot").classList.add("idle"); document.getElementById("replayDot").style.background = "";
-  document.getElementById("replayLabel").textContent = "Ready";
-  const btn = document.getElementById("startBtn");
-  btn.disabled = false; btn.style.opacity = "1"; btn.textContent = "Start Counsel";
-  btn.style.borderColor = "#2e2e50"; btn.style.background = "#1a1a30"; btn.style.color = "#d0d0f0";
-  document.getElementById("pauseBtn").disabled = true;
-  document.getElementById("cr-meta-line").textContent = "Idle";
-  ["claude","grok","gpt","gemini"].forEach(s => {
-    const el = document.getElementById("seat-" + s);
-    if (el) { el.dataset.ready = "false"; el.textContent = s.charAt(0).toUpperCase() + s.slice(1) + ": checking..."; }
-  });
-}
+      function formatEntry(entry, idx) {
+        return `#${idx + 1} ROUND ${entry.round} | ${entry.seat}\n${entry.text}`;
+      }
 
-function exportMD() {
-  const text = "# Counsel Room Session\n\n**Date:** 2026-03-14T18:02:06.138Z\n**Seats:** Claude, GPT, Gemini, Grok\n**Rounds:** 6\n**Decision Style:** balanced\n\n## Transcript\n\n" + formatAll(entries) + "\n\n## Synthesis\n\n" + synthesis;
-  const blob = new Blob([text], { type: "text/markdown" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a"); a.href = url; a.download = "counsel-session-2026-03-14.md";
-  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-}
+      function formatAll(arr) {
+        return arr
+          .map((e, i) => formatEntry(e, i))
+          .join("\n\n----------------------------------------\n\n");
+      }
 
-// Auto seat check-in on page load
-setTimeout(() => {
-  document.getElementById("cr-status").textContent = "Gateway connected. 4 seats available.\nReady \u2014 enter problem and hit Start Counsel.";
-  ["Claude","Grok","GPT","Gemini"].forEach((s, i) => { setTimeout(() => setSeatReady(s), (i+1) * 300); });
-}, 1200);
+      // === TYPING EFFECT ===
+      function typeText(el, text, charDelay) {
+        return new Promise((resolve) => {
+          let i = 0;
+          const isTA = el.tagName === "TEXTAREA" || el.tagName === "INPUT";
+          function step() {
+            if (paused) {
+              replayTimer = setTimeout(step, 100);
+              return;
+            }
+            if (i < text.length) {
+              const chunk = Math.min(
+                Math.floor(3 + Math.random() * 6),
+                text.length - i,
+              );
+              const slice = text.substring(i, i + chunk);
+              if (isTA) el.value += slice;
+              else el.textContent += slice;
+              i += chunk;
+              let d = charDelay / speed;
+              if (slice.includes("\n")) d *= 3;
+              else if (slice.includes(" ")) d *= 1.5;
+              replayTimer = setTimeout(step, d);
+            } else {
+              resolve();
+            }
+          }
+          step();
+        });
+      }
 
-// === ANTI-COPY PROTECTION ===
-document.addEventListener("copy", e => e.preventDefault());
-document.addEventListener("cut", e => e.preventDefault());
-document.addEventListener("contextmenu", e => e.preventDefault());
-document.addEventListener("selectstart", e => e.preventDefault());
-document.addEventListener("keydown", e => {
-  // Block Ctrl+C, Ctrl+A, Ctrl+U (view source), Ctrl+S, Ctrl+P
-  if (e.ctrlKey && ["c","a","u","s","p"].includes(e.key.toLowerCase())) e.preventDefault();
-  if (e.metaKey && ["c","a","u","s","p"].includes(e.key.toLowerCase())) e.preventDefault();
-  // Block Ctrl+Shift+I/J (dev tools)
-  if ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i","j"].includes(e.key.toLowerCase())) e.preventDefault();
-});
-</script>
-</body>
+      // === SEAT MANAGEMENT ===
+      const seatColors = {
+        Claude: { border: "#d4845a", bg: "#2a1c14" },
+        GPT: { border: "#4aaa8a", bg: "#132a22" },
+        Gemini: { border: "#6a8fd8", bg: "#141c2a" },
+        Grok: { border: "#c06aaa", bg: "#2a142a" },
+      };
+
+      function setSeatReady(name) {
+        const el = document.getElementById("seat-" + name.toLowerCase());
+        if (el) {
+          el.dataset.ready = "true";
+          el.textContent = name + ": ready";
+        }
+      }
+
+      function highlightSeat(name, active) {
+        document.querySelectorAll(".cr-seat").forEach((s) => {
+          s.style.transition = "all 0.3s ease";
+          if (active && s.id === "seat-" + name.toLowerCase()) {
+            const c = seatColors[name];
+            s.style.borderColor = c.border;
+            s.style.background = c.bg;
+            s.style.boxShadow = "0 0 12px " + c.border + "44";
+          } else {
+            const r = s.dataset.ready === "true";
+            s.style.borderColor = r ? "#2e2e50" : "#5a3030";
+            s.style.background = r ? "#14142a" : "#201018";
+            s.style.boxShadow = "none";
+          }
+        });
+      }
+
+      function clearSeatHighlights() {
+        document.querySelectorAll(".cr-seat").forEach((s) => {
+          const r = s.dataset.ready === "true";
+          s.style.borderColor = r ? "#2e2e50" : "#5a3030";
+          s.style.background = r ? "#14142a" : "#201018";
+          s.style.boxShadow = "none";
+        });
+      }
+
+      // === THINKING DISPLAY ===
+      const thinkingPhrases = {
+        Claude: [
+          "Analyzing prior arguments...",
+          "Evaluating failure chain...",
+          "Cross-referencing evidence...",
+          "Building on prior rounds...",
+          "Tracing execution path...",
+        ],
+        GPT: [
+          "Synthesizing positions...",
+          "Evaluating trade-offs...",
+          "Mapping implementation...",
+          "Assessing risk vectors...",
+          "Structuring improvement...",
+        ],
+        Gemini: [
+          "Inspecting source files...",
+          "Running context math...",
+          "Validating hypothesis...",
+          "Pattern-matching architecture...",
+          "Computing blast radius...",
+        ],
+        Grok: [
+          "Verifying stats against DB...",
+          "Cross-checking file inspection...",
+          "Validating queue metrics...",
+          "Confirming destruction rate...",
+          "Checking live telemetry...",
+        ],
+      };
+
+      function showThinking(seat) {
+        const el = document.getElementById("cr-status");
+        const phrases = thinkingPhrases[seat] || ["Processing..."];
+        const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+        el.innerHTML =
+          '<span style="color:#9898c0">\u23f3 ' +
+          seat +
+          ' is thinking...</span>\n<span style="color:#6868a0">' +
+          phrase +
+          "</span>";
+        highlightSeat(seat, true);
+      }
+
+      // === TRANSCRIPT OPS ===
+      function appendEntry(entry) {
+        const el = document.getElementById("cr-transcript");
+        if (entryNum > 0)
+          el.innerHTML +=
+            '\n\n<span style="color:#2a2a4a">\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</span>\n\n';
+        el.innerHTML += escHtml(formatEntry(entry, entryNum));
+        el.scrollTop = el.scrollHeight;
+        entryNum++;
+      }
+
+      function showOperatorNote(text) {
+        const el = document.getElementById("cr-transcript");
+        el.innerHTML +=
+          '\n\n<span style="color:#ff6b6b;font-weight:700">\u2550\u2550\u2550 OPERATOR NOTE \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550</span>\n<span style="color:#ffd5d5">' +
+          escHtml(text) +
+          '</span>\n<span style="color:#ff6b6b;font-weight:700">\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550</span>';
+        el.scrollTop = el.scrollHeight;
+        const opEl = document.getElementById("cr-operator-note");
+        opEl.value = opEl.value ? opEl.value + "\n\n" + text : text;
+      }
+
+      // === SETUP PHASE ===
+      async function runSetup() {
+        const status = document.getElementById("cr-status");
+        const label = document.getElementById("replayLabel");
+        const dot = document.getElementById("replayDot");
+        dot.classList.remove("idle");
+
+        // 1. Gateway connect
+        status.textContent = "Connecting to gateway at 127.0.0.1:4444...";
+        label.textContent = "Connecting...";
+        await delay(900 / speed);
+        status.textContent = "Gateway connected. Checking counsel seats...";
+        await delay(500 / speed);
+
+        // 2. Seats check in one by one
+        const order = ["Claude", "Grok", "GPT", "Gemini"];
+        for (let i = 0; i < order.length; i++) {
+          setSeatReady(order[i]);
+          status.textContent =
+            "Seats ready: " + order.slice(0, i + 1).join(", ");
+          label.textContent = order[i] + " connected";
+          await delay(450 / speed);
+        }
+        status.textContent = "All 4 seats ready. Waiting for operator input...";
+        label.textContent = "Operator entering problem...";
+        await delay(600 / speed);
+
+        // 3. Type the problem
+        const topicEl = document.getElementById("cr-topic");
+        topicEl.style.borderColor = "#5a4a80";
+        topicEl.focus();
+        await typeText(topicEl, problemText, 22);
+        topicEl.style.borderColor = "#2e2e50";
+        await delay(400 / speed);
+
+        // 4. Type constraints
+        label.textContent = "Operator adding constraints...";
+        const constEl = document.getElementById("cr-constraints");
+        constEl.style.borderColor = "#5a4a80";
+        constEl.focus();
+        await typeText(constEl, constraintsText, 12);
+        constEl.style.borderColor = "#2e2e50";
+        await delay(400 / speed);
+
+        // 5. Change rounds from 2 to 6
+        label.textContent = "Operator adjusting rounds...";
+        const roundsEl = document.getElementById("cr-rounds");
+        roundsEl.style.borderColor = "#5a4a80";
+        await delay(300 / speed);
+        roundsEl.value = "6";
+        roundsEl.style.borderColor = "#2e2e50";
+        status.textContent = "Rounds set to 6. Ready to start.";
+        await delay(500 / speed);
+
+        // 6. "Click" Start
+        label.textContent = "Starting counsel...";
+        const btn = document.getElementById("startBtn");
+        btn.style.borderColor = "#8070c0";
+        btn.style.background = "#2a2048";
+        btn.style.color = "#d8c8ff";
+        await delay(400 / speed);
+
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        document.getElementById("pauseBtn").disabled = false;
+        document.getElementById("cr-meta-line").textContent =
+          "Running counsel...";
+        status.textContent =
+          "Counsel started. Shuffling seat order...\nOrder: Claude, Grok, GPT, Gemini\nRound 1 of 6 beginning...";
+        await delay(700 / speed);
+      }
+
+      // === TIMELINE BUILDER ===
+      function buildTimeline() {
+        const tl = [];
+        let count = 0;
+        for (const entry of entries) {
+          tl.push({ type: "thinking", seat: entry.seat, round: entry.round });
+          tl.push({ type: "entry", data: entry });
+          count++;
+          for (const note of operatorNotes) {
+            if (note.afterEntry === count) {
+              tl.push({ type: "op_pause" });
+              tl.push({ type: "operator", text: note.text });
+            }
+          }
+        }
+        tl.push({ type: "synthesis" });
+        return tl;
+      }
+
+      // === MAIN REPLAY ===
+      async function startReplay() {
+        if (replayTimer) return;
+        timeline = buildTimeline();
+        timelineIdx = 0;
+        entryNum = 0;
+        paused = false;
+
+        document.getElementById("cr-transcript").innerHTML = "No turns yet.";
+        document.getElementById("cr-synthesis").textContent =
+          "No synthesis yet.";
+        document.getElementById("cr-operator-note").value = "";
+        document.getElementById("cr-topic").value = "";
+        document.getElementById("cr-constraints").value = "";
+        document.getElementById("cr-rounds").value = "2";
+        document.getElementById("startBtn").disabled = true;
+
+        // Reset seats
+        ["claude", "grok", "gpt", "gemini"].forEach((s) => {
+          const el = document.getElementById("seat-" + s);
+          if (el) {
+            el.dataset.ready = "false";
+            el.textContent =
+              s.charAt(0).toUpperCase() + s.slice(1) + ": checking...";
+          }
+        });
+
+        await runSetup();
+        document.getElementById("cr-transcript").innerHTML = "";
+        stepTimeline();
+      }
+
+      // === ROUND SYNTHESIS TRACKING ===
+      function buildRoundSynthesis() {
+        // Walk all entries delivered so far and build per-round vote snapshots
+        const rounds = {};
+        for (let i = 0; i < entryNum; i++) {
+          const e = entries[i];
+          if (!rounds[e.round]) rounds[e.round] = {};
+          const actionMatch = e.text.match(
+            /ACTION:\s*(BET|CALL|RAISE|FOLD|ALL-IN)/i,
+          );
+          const action = actionMatch ? actionMatch[1].toUpperCase() : "UNKNOWN";
+          const confMatch = e.text.match(/CONFIDENCE:\s*(\d+)/);
+          const conf = confMatch ? confMatch[1] : "n/a";
+          rounds[e.round][e.seat] = { action, conf };
+        }
+
+        let out = "";
+        const roundNums = Object.keys(rounds).sort((a, b) => a - b);
+        for (const rn of roundNums) {
+          const votes = rounds[rn];
+          const seats = Object.keys(votes);
+          out += `[ROUND ${rn} VOTES]\n`;
+          for (const seat of seats) {
+            const v = votes[seat];
+            out += `${seat}: ${v.action}${v.conf !== "n/a" ? " (confidence=" + v.conf + ")" : ""}\n`;
+          }
+          // Check consensus
+          const actions = seats.map((s) => votes[s].action);
+          const allSame = actions.every((a) => a === actions[0]);
+          if (seats.length === 4) {
+            if (allSame) out += `→ Unanimous ${actions[0]}\n`;
+            else {
+              const counts = {};
+              actions.forEach((a) => {
+                counts[a] = (counts[a] || 0) + 1;
+              });
+              const majority = Object.entries(counts).sort(
+                (a, b) => b[1] - a[1],
+              )[0];
+              out += `→ Majority: ${majority[0]} (${majority[1]}/4)\n`;
+            }
+          } else {
+            out += `→ ${seats.length}/4 seats reported\n`;
+          }
+          out += "\n";
+        }
+
+        // Current round status
+        const currentRound = entryNum > 0 ? entries[entryNum - 1].round : 0;
+        const currentRoundEntries = rounds[currentRound]
+          ? Object.keys(rounds[currentRound]).length
+          : 0;
+        if (currentRoundEntries < 4 && currentRound > 0) {
+          out += `[ROUND ${currentRound} IN PROGRESS — ${currentRoundEntries}/4 seats]\n`;
+        }
+
+        return out.trim() || "No synthesis yet.";
+      }
+
+      function stepTimeline() {
+        if (paused) return;
+        if (timelineIdx >= timeline.length) {
+          finishReplay();
+          return;
+        }
+
+        const item = timeline[timelineIdx++];
+
+        switch (item.type) {
+          case "thinking":
+            showThinking(item.seat);
+            document.getElementById("replayLabel").textContent =
+              "Round " + item.round + " \u2014 " + item.seat + " thinking...";
+            replayTimer = setTimeout(
+              stepTimeline,
+              (baseThinkDelay + Math.random() * 2000) / speed,
+            );
+            break;
+          case "entry":
+            clearSeatHighlights();
+            appendEntry(item.data);
+            document.getElementById("replayLabel").textContent =
+              "Round " +
+              item.data.round +
+              " \u2014 " +
+              item.data.seat +
+              " (" +
+              entryNum +
+              "/" +
+              entries.length +
+              ")";
+            document.getElementById("cr-status").textContent =
+              "Round " +
+              item.data.round +
+              ", seat " +
+              item.data.seat +
+              " delivered.\nEntries: " +
+              entryNum +
+              "/" +
+              entries.length;
+            document.getElementById("cr-synthesis").textContent =
+              buildRoundSynthesis();
+            replayTimer = setTimeout(stepTimeline, baseEntryDelay / speed);
+            break;
+          case "op_pause":
+            clearSeatHighlights();
+            document.getElementById("cr-status").innerHTML =
+              '<span style="color:#ff6b6b">\u26a1 Operator is typing...</span>';
+            document.getElementById("replayLabel").textContent =
+              "Operator injecting notes...";
+            document.getElementById("replayDot").style.background = "#ff6b6b";
+            replayTimer = setTimeout(
+              stepTimeline,
+              (1500 + Math.random() * 1000) / speed,
+            );
+            break;
+          case "operator":
+            showOperatorNote(item.text);
+            document.getElementById("replayDot").style.background = "";
+            replayTimer = setTimeout(
+              stepTimeline,
+              (2000 + Math.random() * 1000) / speed,
+            );
+            break;
+          case "synthesis":
+            finishReplay();
+            break;
+        }
+      }
+
+      function finishReplay() {
+        if (replayTimer) {
+          clearTimeout(replayTimer);
+          replayTimer = null;
+        }
+        clearSeatHighlights();
+        const dot = document.getElementById("replayDot");
+        dot.classList.add("idle");
+        dot.style.background = "";
+        const btn = document.getElementById("startBtn");
+        btn.disabled = false;
+        btn.style.opacity = "1";
+        btn.style.borderColor = "#2e2e50";
+        btn.style.background = "#1a1a30";
+        btn.style.color = "#d0d0f0";
+        document.getElementById("pauseBtn").disabled = true;
+        document.getElementById("replayLabel").textContent = "Complete";
+        document.getElementById("cr-meta-line").textContent = "Idle";
+        document.getElementById("cr-synthesis").textContent = synthesis;
+        document.getElementById("cr-status").textContent =
+          "Session complete. 6 rounds, 24 entries.\nUnanimous ALL-IN (4/4 seats). Gemini confidence: 100.\nConsensus locked: Explicit ACK + Unified Search + Deterministic Reconciliation.";
+      }
+
+      function pauseReplay() {
+        if (replayTimer) {
+          clearTimeout(replayTimer);
+          replayTimer = null;
+          paused = true;
+          document.getElementById("replayDot").classList.add("idle");
+          document.getElementById("replayDot").style.background = "";
+          document.getElementById("replayLabel").textContent = "Paused";
+          document.getElementById("startBtn").disabled = false;
+          document.getElementById("startBtn").textContent = "Resume";
+          document.getElementById("pauseBtn").disabled = true;
+        }
+      }
+
+      // Start btn resumes when paused
+      document
+        .getElementById("startBtn")
+        .addEventListener("click", function (e) {
+          if (paused && timelineIdx > 0) {
+            e.stopPropagation();
+            paused = false;
+            document.getElementById("replayDot").classList.remove("idle");
+            document.getElementById("pauseBtn").disabled = false;
+            document.getElementById("startBtn").disabled = true;
+            document.getElementById("startBtn").textContent = "Start Counsel";
+            stepTimeline();
+          }
+        });
+
+      function showAll() {
+        if (replayTimer) {
+          clearTimeout(replayTimer);
+          replayTimer = null;
+        }
+        paused = false;
+        entryNum = entries.length;
+        clearSeatHighlights();
+        document.getElementById("cr-topic").value = problemText;
+        document.getElementById("cr-constraints").value = constraintsText;
+        document.getElementById("cr-rounds").value = "6";
+        ["Claude", "Grok", "GPT", "Gemini"].forEach((s) => setSeatReady(s));
+        document.getElementById("startBtn").disabled = true;
+        document.getElementById("startBtn").style.opacity = "0.5";
+
+        let html = "";
+        let idx = 0;
+        for (const entry of entries) {
+          if (idx > 0)
+            html +=
+              '\n\n<span style="color:#2a2a4a">\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500</span>\n\n';
+          html += escHtml(formatEntry(entry, idx));
+          idx++;
+          for (const note of operatorNotes) {
+            if (note.afterEntry === idx) {
+              html +=
+                '\n\n<span style="color:#ff6b6b;font-weight:700">\u2550\u2550\u2550 OPERATOR NOTE \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550</span>\n<span style="color:#ffd5d5">' +
+                escHtml(note.text) +
+                '</span>\n<span style="color:#ff6b6b;font-weight:700">\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550</span>';
+            }
+          }
+        }
+        document.getElementById("cr-transcript").innerHTML = html;
+        document.getElementById("cr-transcript").scrollTop = 0;
+        document.getElementById("cr-synthesis").textContent = synthesis;
+        document.getElementById("cr-operator-note").value = operatorNotes
+          .map((n) => n.text)
+          .join("\n\n");
+        document.getElementById("replayDot").classList.add("idle");
+        document.getElementById("replayDot").style.background = "";
+        document.getElementById("replayLabel").textContent = "Showing all";
+        document.getElementById("startBtn").disabled = false;
+        document.getElementById("startBtn").style.opacity = "1";
+        document.getElementById("pauseBtn").disabled = true;
+        document.getElementById("cr-meta-line").textContent = "Idle";
+        document.getElementById("cr-status").textContent =
+          "Session complete. 6 rounds, 24 entries.\nUnanimous ALL-IN (4/4 seats). Gemini confidence: 100.";
+      }
+
+      function resetReplay() {
+        if (replayTimer) {
+          clearTimeout(replayTimer);
+          replayTimer = null;
+        }
+        paused = false;
+        timelineIdx = 0;
+        entryNum = 0;
+        clearSeatHighlights();
+        document.getElementById("cr-transcript").innerHTML = "No turns yet.";
+        document.getElementById("cr-synthesis").textContent =
+          "No synthesis yet.";
+        document.getElementById("cr-status").textContent =
+          "Connecting to gateway at 127.0.0.1:4444...";
+        document.getElementById("cr-operator-note").value = "";
+        document.getElementById("cr-topic").value = "";
+        document.getElementById("cr-constraints").value = "";
+        document.getElementById("cr-rounds").value = "2";
+        document.getElementById("replayDot").classList.add("idle");
+        document.getElementById("replayDot").style.background = "";
+        document.getElementById("replayLabel").textContent = "Ready";
+        const btn = document.getElementById("startBtn");
+        btn.disabled = false;
+        btn.style.opacity = "1";
+        btn.textContent = "Start Counsel";
+        btn.style.borderColor = "#2e2e50";
+        btn.style.background = "#1a1a30";
+        btn.style.color = "#d0d0f0";
+        document.getElementById("pauseBtn").disabled = true;
+        document.getElementById("cr-meta-line").textContent = "Idle";
+        ["claude", "grok", "gpt", "gemini"].forEach((s) => {
+          const el = document.getElementById("seat-" + s);
+          if (el) {
+            el.dataset.ready = "false";
+            el.textContent =
+              s.charAt(0).toUpperCase() + s.slice(1) + ": checking...";
+          }
+        });
+      }
+
+      function exportMD() {
+        const text =
+          "# Counsel Room Session\n\n**Date:** 2026-03-14T18:02:06.138Z\n**Seats:** Claude, GPT, Gemini, Grok\n**Rounds:** 6\n**Decision Style:** balanced\n\n## Transcript\n\n" +
+          formatAll(entries) +
+          "\n\n## Synthesis\n\n" +
+          synthesis;
+        const blob = new Blob([text], { type: "text/markdown" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "counsel-session-2026-03-14.md";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // Auto seat check-in on page load
+      setTimeout(() => {
+        document.getElementById("cr-status").textContent =
+          "Gateway connected. 4 seats available.\nReady \u2014 enter problem and hit Start Counsel.";
+        ["Claude", "Grok", "GPT", "Gemini"].forEach((s, i) => {
+          setTimeout(() => setSeatReady(s), (i + 1) * 300);
+        });
+      }, 1200);
+      // Then auto-start the replay so the demo plays itself (no click on Start needed)
+      setTimeout(startReplay, 1400);
+
+      // === ANTI-COPY PROTECTION ===
+      document.addEventListener("copy", (e) => e.preventDefault());
+      document.addEventListener("cut", (e) => e.preventDefault());
+      document.addEventListener("contextmenu", (e) => e.preventDefault());
+      document.addEventListener("selectstart", (e) => e.preventDefault());
+      document.addEventListener("keydown", (e) => {
+        // Block Ctrl+C, Ctrl+A, Ctrl+U (view source), Ctrl+S, Ctrl+P
+        if (
+          e.ctrlKey &&
+          ["c", "a", "u", "s", "p"].includes(e.key.toLowerCase())
+        )
+          e.preventDefault();
+        if (
+          e.metaKey &&
+          ["c", "a", "u", "s", "p"].includes(e.key.toLowerCase())
+        )
+          e.preventDefault();
+        // Block Ctrl+Shift+I/J (dev tools)
+        if (
+          (e.ctrlKey || e.metaKey) &&
+          e.shiftKey &&
+          ["i", "j"].includes(e.key.toLowerCase())
+        )
+          e.preventDefault();
+      });
+    </script>
+  </body>
 </html>
