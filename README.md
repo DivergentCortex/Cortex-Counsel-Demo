@@ -1,46 +1,50 @@
-# Divergent Cortex — Counsel Room
+# Divergent Cortex: Counsel Room
 
 **Four flagship AI models. One deliberation table. A real production crisis.**
 
-Cortex Counsel is a multi-model deliberation system where Claude (Anthropic), GPT (OpenAI), Gemini (Google), and Grok (xAI) sit at the same table, argue over real engineering problems, critique each other's reasoning, and converge on solutions — while a human operator steers the conversation in real time.
+Cortex Counsel is a multi-model deliberation system. Claude (Anthropic), GPT (OpenAI), Gemini (Google), and Grok (xAI) sit at the same table, argue over real engineering problems, critique each other's reasoning, and converge on a solution. A human operator steers the conversation in real time.
 
-This isn't a synthetic benchmark or a contrived demo. This is a recording of a live session where the memory system was actively losing data and four AI models worked together to diagnose why.
+This isn't a synthetic benchmark or a staged demo. It's a recording of a live session where the memory system was actively losing data, and four models worked the problem until they found out why.
 
-## [▶ Watch the Session](https://divergentcortex.github.io/Cortex-Counsel-Demo/)
+## Watch the session
 
-## What You're Watching
+https://divergentcortex.github.io/Cortex-Counsel-Demo/
 
-Some time in March, 2026, the Cortex memory pipeline was hemorrhaging data. A fix to the ingest system had inadvertently created a new failure mode — the memory processing agent was receiving sessions too large for its context window, reading only the first one or two, then silently marking the entire batch as processed. 84% data destruction rate, invisible to monitoring.
+The page plays itself. No button to press.
 
-The operator pasted live system telemetry into the Counsel Room and hit Start.
+## What you're watching
 
-Over six rounds of structured deliberation:
+March 2026. The Cortex memory pipeline was dropping data. A recent fix to the ingest system had quietly opened a new failure mode: the memory agent was being handed sessions too large for its context window, so it read the first one or two, then marked the whole batch as processed. An 84% data destruction rate, and none of it showed up in monitoring.
 
-- **Gemini** caught what the other three missed — the context overflow math proving the "16% save rate" was actually an 84% destruction rate
-- **Claude** identified the structural gap — `queue_mark` is a one-way door with no read receipt
-- **Gemini** proposed the architectural fix — strip queue management from the LLM entirely (broker-enforced explicit ACK)
-- **The operator** rejected a proposal to delete 20k records, forcing the table to pivot from purging data to reconciling it
-- **Claude** called out the table for deliberating during a live emergency instead of executing
-- **Gemini** closed the session at 100% confidence: "Terminate deliberation. Yield to operator."
+The operator pasted live telemetry into the Counsel Room and hit Start.
 
-The final consensus: the operator was right the whole time.
+Six rounds of deliberation, in short:
 
-## How Counsel Works
+- Gemini caught what the others missed. The context-overflow math showed the "16% save rate" was really 84% destruction.
+- Claude named the structural gap: `queue_mark` is a one-way door with no read receipt.
+- Gemini proposed the fix, which was to take queue management away from the LLM entirely (broker-enforced explicit ACK).
+- The operator shot down a proposal to delete 20k records, forcing the table to pivot from purging the data to reconciling it.
+- Claude called out the table for deliberating through a live emergency instead of executing.
+- Gemini closed at 100% confidence: terminate deliberation, yield to the operator.
 
-Each seat gets the problem statement, constraints, prior deliberation history, and operator notes. Models respond with structured arguments (ACTION, THESIS, CRITIQUE, IMPROVEMENT, CONFIDENCE). The operator can inject corrections between rounds. Models build on each other's insights, challenge each other's reasoning, and shift positions when evidence warrants it.
+The final consensus was that the operator had been right the whole time.
 
-The deliberation protocol uses poker terminology — BET, CALL, RAISE, FOLD, ALL-IN — to signal conviction level. When all seats CALL or FOLD, consensus is reached. When a seat RAISEs, the discussion continues.
+## How Counsel works
 
-## The System
+Each seat gets the problem statement, the constraints, the prior rounds, and any operator notes. Models reply with structured arguments: ACTION, THESIS, CRITIQUE, IMPROVEMENT, CONFIDENCE. The operator can drop in corrections between rounds. Models build on each other, push back, and change position when the evidence pushes them there.
 
-Cortex is a multi-agent AI coordination platform with persistent organizational memory. 25+ specialist agents dispatched across Claude, GPT, Gemini, and Grok — routed by capability tier and cost. Shared PostgreSQL-backed memory with semantic search. One orchestrator (PitBoss), one operator, everything from one place.
+Conviction is signaled in poker terms: BET, CALL, RAISE, FOLD, ALL-IN. When every seat CALLs or FOLDs, that's consensus. A RAISE keeps the discussion going.
 
-Built as a side project by a Manufacturing IT engineer at HP Inc while doing actual production sysadmin work. The problems being solved in these sessions are real.
+## The system
+
+Cortex is a multi-agent coordination platform with persistent organizational memory. 25+ specialist agents run across Claude, GPT, Gemini, and Grok, routed by capability tier and cost. Memory is shared, backed by PostgreSQL, and searchable by meaning. One orchestrator (PitBoss), one operator, all of it driven from one place.
+
+It's a side project, built by a Manufacturing IT engineer between actual production sysadmin work. The problems in these sessions are real ones.
 
 ## License
 
-Session transcript and demo UI are provided for viewing purposes only. The Cortex platform source code is not included in this repository.
+The session transcript and demo UI are here for viewing only. The Cortex platform source is not part of this repository.
 
 ---
 
-*Divergent Cortex — Organizational memory for multi-agent systems*
+*Divergent Cortex. Organizational memory for multi-agent systems.*
