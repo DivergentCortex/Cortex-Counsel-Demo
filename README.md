@@ -1,10 +1,10 @@
 # Divergent Cortex: Counsel Room
 
-**Four flagship AI models. One deliberation table. A real production crisis.**
+A recording of four AI models debugging a live production failure together.
 
-Cortex Counsel is a multi-model deliberation system. Claude (Anthropic), GPT (OpenAI), Gemini (Google), and Grok (xAI) sit at the same table, argue over real engineering problems, critique each other's reasoning, and converge on a solution. A human operator steers the conversation in real time.
+Cortex Counsel puts Claude (Anthropic), GPT (OpenAI), Gemini (Google), and Grok (xAI) at one table to work through engineering problems. They read each other's arguments and push back. When one of them makes a better case, the others move. A human operator runs the session and can cut in at any point.
 
-This isn't a synthetic benchmark or a staged demo. It's a recording of a live session where the memory system was actively losing data, and four models worked the problem until they found out why.
+This is an actual session, not a staged one. The memory system was losing data at the time, and the four models spent six rounds working out how.
 
 ## Watch the session
 
@@ -14,32 +14,30 @@ The page plays itself. No button to press.
 
 ## What you're watching
 
-March 2026. The Cortex memory pipeline was dropping data. A recent fix to the ingest system had quietly opened a new failure mode: the memory agent was being handed sessions too large for its context window, so it read the first one or two, then marked the whole batch as processed. An 84% data destruction rate, and none of it showed up in monitoring.
+March 2026. The memory pipeline was dropping data. A recent fix to the ingest system had opened a new failure mode: the memory agent kept being handed sessions too large for its context window. It read the first one or two, then marked the whole batch as done. That came to an 84% destruction rate, and nothing in monitoring flagged it.
 
-The operator pasted live telemetry into the Counsel Room and hit Start.
+The operator pasted the live telemetry into the Counsel Room and hit Start. What came out of the next six rounds:
 
-Six rounds of deliberation, in short:
+- Gemini did the context-window math and showed the "16% save rate" everyone was quoting was actually 84% loss.
+- Claude found the structural hole: `queue_mark` marks items done without any proof they were read.
+- Gemini's fix was to take queue management away from the model and let the broker enforce it (explicit ACK).
+- The operator killed a proposal to delete 20k records, so the table switched from deleting the bad data to repairing it.
+- Claude pointed out that the table was still debating while data kept disappearing, and pushed everyone to ship.
+- Gemini ended it at 100% confidence: stop deliberating, hand it back to the operator.
 
-- Gemini caught what the others missed. The context-overflow math showed the "16% save rate" was really 84% destruction.
-- Claude named the structural gap: `queue_mark` is a one-way door with no read receipt.
-- Gemini proposed the fix, which was to take queue management away from the LLM entirely (broker-enforced explicit ACK).
-- The operator shot down a proposal to delete 20k records, forcing the table to pivot from purging the data to reconciling it.
-- Claude called out the table for deliberating through a live emergency instead of executing.
-- Gemini closed at 100% confidence: terminate deliberation, yield to the operator.
-
-The final consensus was that the operator had been right the whole time.
+By the end they agreed the operator had called it correctly from the start.
 
 ## How Counsel works
 
-Each seat gets the problem statement, the constraints, the prior rounds, and any operator notes. Models reply with structured arguments: ACTION, THESIS, CRITIQUE, IMPROVEMENT, CONFIDENCE. The operator can drop in corrections between rounds. Models build on each other, push back, and change position when the evidence pushes them there.
+Every seat gets the same brief: the problem, the constraints, whatever was said in earlier rounds, and any notes the operator has added. Each model answers in a fixed shape, ACTION then THESIS then CRITIQUE then IMPROVEMENT then CONFIDENCE. Between rounds the operator can drop in a correction, and the models have to account for it in the next one.
 
-Conviction is signaled in poker terms: BET, CALL, RAISE, FOLD, ALL-IN. When every seat CALLs or FOLDs, that's consensus. A RAISE keeps the discussion going.
+Conviction gets stated in poker terms: BET, CALL, RAISE, FOLD, ALL-IN. Everyone at CALL or FOLD means the table is done. A RAISE keeps it going.
 
 ## The system
 
-Cortex is a multi-agent coordination platform with persistent organizational memory. 25+ specialist agents run across Claude, GPT, Gemini, and Grok, routed by capability tier and cost. Memory is shared, backed by PostgreSQL, and searchable by meaning. One orchestrator (PitBoss), one operator, all of it driven from one place.
+Cortex runs 25+ specialist agents across Claude, GPT, Gemini, and Grok, choosing a model for each job by capability and cost. They share one memory store on PostgreSQL with semantic search over it, coordinated by a single orchestrator called PitBoss. The operator drives the whole thing from one place.
 
-It's a side project, built by a Manufacturing IT engineer between actual production sysadmin work. The problems in these sessions are real ones.
+It started as a side project, built by a Manufacturing IT engineer around a day job doing production sysadmin work.
 
 ## License
 
