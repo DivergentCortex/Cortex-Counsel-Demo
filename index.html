@@ -1602,16 +1602,17 @@ relevant files:
         URL.revokeObjectURL(url);
       }
 
-      // Auto seat check-in on page load
-      setTimeout(() => {
+      // Legacy "hit Start" seat check-in, cancelled below now that the replay auto-runs.
+      const seatCheckInTimer = setTimeout(() => {
         document.getElementById("cr-status").textContent =
           "Gateway connected. 4 seats available.\nReady \u2014 enter problem and hit Start Counsel.";
         ["Claude", "Grok", "GPT", "Gemini"].forEach((s, i) => {
           setTimeout(() => setSeatReady(s), (i + 1) * 300);
         });
       }, 1200);
-      // Then auto-start the replay so the demo plays itself (no click on Start needed)
-      setTimeout(startReplay, 1400);
+      // Cancel that stale prompt and auto-start the replay so the demo plays itself.
+      clearTimeout(seatCheckInTimer);
+      setTimeout(startReplay, 400);
 
       // === ANTI-COPY PROTECTION ===
       document.addEventListener("copy", (e) => e.preventDefault());
