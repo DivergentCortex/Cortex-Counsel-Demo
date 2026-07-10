@@ -43,8 +43,8 @@ It's a side project, built by a Manufacturing IT engineer between actual product
 
 ## License
 
-The session transcript and demo UI are here for viewing only. The Cortex platform source is not part of this repository.
+The session transcript and demo UI are here for viewing only. The Cortex platform source is not part of this repository... Yet.
 
 ---
 
-*Divergent Cortex. Organizational memory for multi-agent systems.*
+_Divergent Cortex. Organizational Memory Platforms for multi-agent systems._
